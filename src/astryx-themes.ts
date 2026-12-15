@@ -3,16 +3,18 @@
  * @astryx-theme-record {"themes":{"batido":"./src/themes"},"defaultThemeSlug":"batido"}
  */
 
-import {batidoTheme as _astryxTheme0} from "./themes/batido/batido.js";
+import { batidoTheme as _astryxTheme0 } from "./themes/batido/batido.js";
 import "./themes/batido/batido.css";
 
 export const themes = {
-  "batido": _astryxTheme0,
+  batido: _astryxTheme0,
 } as const;
 export type ThemeSlug = keyof typeof themes;
 
 export const defaultThemeSlug: keyof typeof themes = "batido";
 
-export const themeModes: Partial<Record<keyof typeof themes, 'light' | 'dark'>> = {
-  "batido": "light",
+export const themeModes: Partial<
+  Record<keyof typeof themes, "light" | "dark">
+> = {
+  batido: "light",
 };

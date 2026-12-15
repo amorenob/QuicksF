@@ -269,7 +269,13 @@ function posiciones(n: number): Array<[number, number]> {
   return salida;
 }
 
-export function PackArt({ pack }: { pack: Pack }) {
+export function PackArt({
+  pack,
+  primero = false,
+}: {
+  pack: Pack;
+  primero?: boolean;
+}) {
   const tinta = pack.colorOscuro;
   const papel = PAPEL;
   const lugares = posiciones(pack.ingredientes.length);
@@ -321,6 +327,7 @@ export function PackArt({ pack }: { pack: Pack }) {
         <img
           className="pack-art__foto"
           draggable={false}
+          loading={primero ? "eager" : "lazy"}
           src={rutaPublica(pack.foto)}
           alt=""
           width={800}
@@ -350,8 +357,9 @@ export function PackArt({ pack }: { pack: Pack }) {
                   draggable={false}
                   src={rutaPublica(imagen)}
                   alt=""
-                  width={240}
-                  height={240}
+                  width={360}
+                  height={360}
+                  loading={primero ? "eager" : "lazy"}
                   decoding="async"
                 />
               ) : (
