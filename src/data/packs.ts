@@ -1,5 +1,7 @@
 /**
- * Los 5 packs. Para cambiar un precio, un ingrediente o un color, edita solo este archivo.
+ * Los 5 packs.
+ * Las imágenes de /public/packs/ son generadas con Gemini (no son fotos del producto real):
+ * cámbialas por fotos reales cuando las tengas. Para cambiar un precio, un ingrediente o un color, edita solo este archivo.
  * Precios en pesos colombianos (COP), de prueba.
  * Nutrición: deja `nutricion` en null hasta tener cifras calculadas; la web mostrará "Por calcular".
  * Foto: cuando tengas la foto real, ponla en /public/packs/ y escribe su ruta en `foto`
@@ -47,7 +49,7 @@ export const packs: Pack[] = [
     color: '#2f9e44',
     colorOscuro: '#1b5e2a',
     nutricion: null,
-    foto: null,
+    foto: '/packs/verde-tropical.webp',
   },
   {
     id: 'recuperacion',
@@ -63,7 +65,7 @@ export const packs: Pack[] = [
     color: '#c2255c',
     colorOscuro: '#7a1238',
     nutricion: null,
-    foto: null,
+    foto: '/packs/recuperacion.webp',
   },
   {
     id: 'choco-mani',
@@ -79,7 +81,7 @@ export const packs: Pack[] = [
     color: '#8b5a2b',
     colorOscuro: '#4e3015',
     nutricion: null,
-    foto: null,
+    foto: '/packs/choco-mani.webp',
   },
   {
     id: 'tropical',
@@ -94,7 +96,7 @@ export const packs: Pack[] = [
     color: '#f08c00',
     colorOscuro: '#9a5800',
     nutricion: null,
-    foto: null,
+    foto: '/packs/tropical.webp',
   },
   {
     id: 'rojo-antioxidante',
@@ -110,7 +112,7 @@ export const packs: Pack[] = [
     color: '#d6336c',
     colorOscuro: '#8a1c44',
     nutricion: null,
-    foto: null,
+    foto: '/packs/rojo-antioxidante.webp',
   },
 ];
 

@@ -41,6 +41,9 @@ nutricion: {calorias: /* kcal */, proteinaG: /* gramos */, fibraG: /* gramos */}
 
 ### Fotos
 
+Hoy cada pack usa una imagen generada con Gemini (`public/packs/*.webp`, 800 × 800). No son fotos del producto real: cámbialas por fotos reales antes de vender.
+
+
 Pon la foto en `public/packs/` (por ejemplo `public/packs/verde-tropical.jpg`, cuadrada, de unos 800 × 800 px) y en el pack escribe `foto: '/packs/verde-tropical.jpg'`. La foto reemplaza la ilustración en el mismo espacio.
 
 ### Proteína en polvo

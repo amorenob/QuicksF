@@ -104,10 +104,11 @@ body {
 .pack-art[data-slot] { position: relative; overflow: visible; }
 /* La foto del pack va al centro, en color real, y los ingredientes siguen alrededor. */
 .pack-art[data-slot] > .pack-art__foto {
-  inset: 18% 22% 6%;
-  width: 56%;
-  height: 76%;
-  object-fit: contain;
+  inset: 26%;
+  width: 48%;
+  height: 48%;
+  object-fit: cover;
+  outline: var(--rule-bar) solid var(--pack-dark);
   filter: none;
   animation: bolsa-entra var(--dur-long) var(--ease-out) both;
 }

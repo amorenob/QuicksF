@@ -259,7 +259,7 @@ function posiciones(n: number): Array<[number, number]> {
   for (let i = 0; i < n; i++) {
     // Arco que deja libre la parte de abajo, donde se apoya el pack.
     const angulo = (-200 + (220 / Math.max(n - 1, 1)) * i) * (Math.PI / 180);
-    salida.push([200 + Math.cos(angulo) * 160, 205 + Math.sin(angulo) * 150]);
+    salida.push([200 + Math.cos(angulo) * 170, 205 + Math.sin(angulo) * 162]);
   }
   return salida;
 }
