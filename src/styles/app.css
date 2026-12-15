@@ -104,9 +104,9 @@ body {
 .pack-art[data-slot] { position: relative; overflow: visible; }
 /* La foto del pack va al centro, en color real, y los ingredientes siguen alrededor. */
 .pack-art[data-slot] > .pack-art__foto {
-  inset: 26%;
-  width: 48%;
-  height: 48%;
+  inset: 30%;
+  width: 40%;
+  height: 40%;
   object-fit: cover;
   outline: var(--rule-bar) solid var(--pack-dark);
   filter: none;
@@ -129,15 +129,32 @@ body {
   font-weight: var(--font-strong);
   font-size: 15px;
 }
+.pack-art { container-type: inline-size; }
+.ingredientes { position: absolute; z-index: 2; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .ingrediente {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
+  width: 15%;
+  translate: -50% -38%;
   animation: ingrediente-sale 560ms var(--ease-out) both;
   animation-delay: calc(120ms + var(--i) * 45ms);
 }
-@keyframes bolsa-entra {
-  from { opacity: 0; transform: translateY(28px) rotate(-5deg) scale(0.9); }
+.ingrediente__img, .ingrediente__dibujo { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.ingrediente__nombre {
+  padding: 2px 6px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-stretch: 112%;
+  font-size: max(0.6875rem, 2.9cqi);
+  line-height: 1.2;
+  white-space: nowrap;
 }
 @keyframes ingrediente-sale {
-  from { opacity: 0; transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) scale(0.2) rotate(-30deg); }
+  from { opacity: 0; transform: translate(calc(var(--dx) * -1cqi), calc(var(--dy) * -1cqi)) scale(0.2) rotate(-30deg); }
 }
 
 .stage__info {

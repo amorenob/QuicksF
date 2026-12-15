@@ -2,6 +2,7 @@ import type { CSSProperties, ReactElement } from "react";
 import type { Pack } from "../data/packs";
 import { config } from "../config";
 import { PAPEL } from "../lib/pedido";
+import { imagenesIngredientes } from "../data/ingredientes";
 
 /**
  * Ilustración provisional del pack. Cuando el pack tenga `foto`, se muestra la foto
@@ -253,13 +254,12 @@ export function claveIngrediente(nombre: string): string {
   return base.split(" ")[0];
 }
 
-/** Posiciones alrededor del pack, en un viewBox de 400×400. */
+/** Posiciones en anillo alrededor del pack, en un viewBox de 400×400, empezando arriba. */
 function posiciones(n: number): Array<[number, number]> {
   const salida: Array<[number, number]> = [];
   for (let i = 0; i < n; i++) {
-    // Arco que deja libre la parte de abajo, donde se apoya el pack.
-    const angulo = (-200 + (220 / Math.max(n - 1, 1)) * i) * (Math.PI / 180);
-    salida.push([200 + Math.cos(angulo) * 170, 205 + Math.sin(angulo) * 162]);
+    const angulo = (-90 + (360 / n) * i) * (Math.PI / 180);
+    salida.push([200 + Math.cos(angulo) * 158, 200 + Math.sin(angulo) * 150]);
   }
   return salida;
 }
@@ -275,31 +275,11 @@ export function PackArt({ pack }: { pack: Pack }) {
       className="pack-art"
       data-slot={`pack-${pack.id}`}
       data-alt={descripcion}
+      role="img"
+      aria-label={descripcion}
     >
-      <svg
-        data-keep
-        viewBox="0 0 400 400"
-        role={pack.foto ? undefined : "img"}
-        aria-label={pack.foto ? undefined : descripcion}
-        aria-hidden={pack.foto ? true : undefined}
-      >
-        {pack.ingredientes.map((ing, i) => {
-          const forma = formas[claveIngrediente(ing.nombre)];
-          const [x, y] = lugares[i];
-          const estilo = {
-            "--x": `${x - 200}px`,
-            "--y": `${y - 205}px`,
-            "--i": i,
-          } as CSSProperties;
-          return (
-            <g key={ing.nombre} transform={`translate(${x} ${y})`}>
-              <g className="ingrediente" style={estilo}>
-                {forma ? forma(tinta, papel) : <circle r="22" fill={tinta} />}
-              </g>
-            </g>
-          );
-        })}
-        {pack.foto ? null : (
+      {pack.foto ? null : (
+        <svg data-keep viewBox="0 0 400 400" aria-hidden="true">
           <g transform="translate(200 215)">
             <g className="bolsa">
               {/* Bolsa congelada: borde sellado arriba, etiqueta en papel. */}
@@ -330,18 +310,53 @@ export function PackArt({ pack }: { pack: Pack }) {
               <rect x="-62" y="76" width="124" height="4" fill={tinta} />
             </g>
           </g>
-        )}
-      </svg>
+        </svg>
+      )}
       {pack.foto ? (
         <img
           className="pack-art__foto"
           src={pack.foto}
-          alt={descripcion}
-          width={1024}
-          height={1024}
+          alt=""
+          width={800}
+          height={800}
           decoding="async"
         />
       ) : null}
+      <ul className="ingredientes" data-keep aria-hidden="true">
+        {pack.ingredientes.map((ing, i) => {
+          const clave = claveIngrediente(ing.nombre);
+          const forma = formas[clave];
+          const imagen = imagenesIngredientes[clave];
+          const [x, y] = lugares[i];
+          // Posición en % del cuadro; el desplazamiento de la animación en unidades del contenedor.
+          const estilo = {
+            left: `${(x / 400) * 100}%`,
+            top: `${(y / 400) * 100}%`,
+            "--dx": ((x - 200) / 400) * 100,
+            "--dy": ((y - 200) / 400) * 100,
+            "--i": i,
+          } as CSSProperties;
+          return (
+            <li key={ing.nombre} className="ingrediente" style={estilo}>
+              {imagen ? (
+                <img
+                  className="ingrediente__img"
+                  src={imagen}
+                  alt=""
+                  width={240}
+                  height={240}
+                  decoding="async"
+                />
+              ) : (
+                <svg className="ingrediente__dibujo" viewBox="-32 -32 64 64">
+                  {forma ? forma(tinta, papel) : <circle r="22" fill={tinta} />}
+                </svg>
+              )}
+              <span className="ingrediente__nombre">{ing.nombre}</span>
+            </li>
+          );
+        })}
+      </ul>
     </figure>
   );
 }
