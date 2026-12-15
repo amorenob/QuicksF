@@ -248,6 +248,11 @@ const formas: Record<string, Forma> = {
   ),
 };
 
+/** Ruta de un archivo de /public que funciona aunque la web viva en una subcarpeta. */
+function rutaPublica(ruta: string): string {
+  return import.meta.env.BASE_URL + ruta.replace(/^\//, "");
+}
+
 export function claveIngrediente(nombre: string): string {
   const base = nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   if (base.includes("mani")) return "mani";
@@ -315,7 +320,8 @@ export function PackArt({ pack }: { pack: Pack }) {
       {pack.foto ? (
         <img
           className="pack-art__foto"
-          src={pack.foto}
+          draggable={false}
+          src={rutaPublica(pack.foto)}
           alt=""
           width={800}
           height={800}
@@ -341,7 +347,8 @@ export function PackArt({ pack }: { pack: Pack }) {
               {imagen ? (
                 <img
                   className="ingrediente__img"
-                  src={imagen}
+                  draggable={false}
+                  src={rutaPublica(imagen)}
                   alt=""
                   width={240}
                   height={240}

@@ -1,12 +1,15 @@
-import {useState} from 'react';
-import {ConTema} from './ConTema';
-import {Button} from '@astryxdesign/core/Button';
-import {NumberInput} from '@astryxdesign/core/NumberInput';
-import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
-import {Selector} from '@astryxdesign/core/Selector';
-import {Stack} from '@astryxdesign/core/Stack';
-import {TextInput} from '@astryxdesign/core/TextInput';
-import {config} from '../config';
+import { useState } from "react";
+import { ConTema } from "./ConTema";
+import { Button } from "@astryxdesign/core/Button";
+import { NumberInput } from "@astryxdesign/core/NumberInput";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@astryxdesign/core/SegmentedControl";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Stack } from "@astryxdesign/core/Stack";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { config } from "../config";
 import {
   buscarPack,
   buscarPlan,
@@ -20,7 +23,7 @@ import {
   totalPacks,
   type FormaEntrega,
   type LineaPedido,
-} from '../lib/pedido';
+} from "../lib/pedido";
 
 interface Props {
   lineas: LineaPedido[];
@@ -29,29 +32,39 @@ interface Props {
 }
 
 /** Resumen del pedido, retiro o entrega, nombre y el botón de WhatsApp (modo pedido). */
-function PedidoForm({lineas, onCantidad, onQuitar}: Props) {
-  const [forma, setForma] = useState<FormaEntrega>('retiro');
-  const [puntoId, setPuntoId] = useState(config.puntosRetiro[0]?.id ?? '');
-  const [nombre, setNombre] = useState('');
-  const [error, setError] = useState('');
-  const conProteinaSinPrecio = config.precioProteina == null && lineas.some((l) => l.proteina);
+function PedidoForm({ lineas, onCantidad, onQuitar }: Props) {
+  const [forma, setForma] = useState<FormaEntrega>("retiro");
+  const [puntoId, setPuntoId] = useState(config.puntosRetiro[0]?.id ?? "");
+  const [nombre, setNombre] = useState("");
+  const [error, setError] = useState("");
+  const conProteinaSinPrecio =
+    config.precioProteina == null && lineas.some((l) => l.proteina);
 
-  const pedir = () => {
+  const enlace = enlaceWhatsApp(
+    mensajePedido({ lineas, forma, puntoId, nombre }),
+  );
+
+  // El botón es un enlace normal a wa.me; solo se frena si faltan datos.
+  const pedir = (e: { preventDefault: () => void }) => {
     if (lineas.length === 0) {
-      setError('Tu pedido está vacío. Agrega al menos un pack.');
+      e.preventDefault();
+      setError("Tu pedido está vacío. Agrega al menos un pack.");
       return;
     }
     if (!nombre.trim()) {
-      setError('Escribe tu nombre para saber de quién es el pedido.');
+      e.preventDefault();
+      setError("Escribe tu nombre para saber de quién es el pedido.");
       return;
     }
-    setError('');
-    const mensaje = mensajePedido({lineas, forma, puntoId, nombre});
-    window.open(enlaceWhatsApp(mensaje), '_blank', 'noopener');
+    setError("");
   };
 
   return (
-    <section className="band band--paper2 pedido" aria-labelledby="pedido-titulo" id="pedido">
+    <section
+      className="band band--paper2 pedido"
+      aria-labelledby="pedido-titulo"
+      id="pedido"
+    >
       <div className="container pedido__grid">
         <header className="pedido__head">
           <h2 id="pedido-titulo">Tu pedido</h2>
@@ -61,7 +74,8 @@ function PedidoForm({lineas, onCantidad, onQuitar}: Props) {
         <Stack gap={5} className="pedido__form">
           {lineas.length === 0 ? (
             <p className="pedido__vacio">
-              Todavía no agregas packs. Elige uno arriba y toca “Agregar al pedido”.
+              Todavía no agregas packs. Elige uno arriba y toca “Agregar al
+              pedido”.
             </p>
           ) : (
             <ul className="lineas" aria-label="Packs en tu pedido">
@@ -71,21 +85,33 @@ function PedidoForm({lineas, onCantidad, onQuitar}: Props) {
                 const unidades = packsDeLinea(l);
                 return (
                   <li key={l.clave} className="linea">
-                    <span className="linea__color" style={{background: pack.color}} aria-hidden="true" />
+                    <span
+                      className="linea__color"
+                      style={{ background: pack.color }}
+                      aria-hidden="true"
+                    />
                     <span className="linea__texto">
                       <strong>{pack.nombre}</strong>
                       <span>
-                        {plan.nombre}, {unidades} {unidades === 1 ? 'pack' : 'packs'}
-                        {l.proteina ? ', con proteína' : ''}
+                        {plan.nombre}, {unidades}{" "}
+                        {unidades === 1 ? "pack" : "packs"}
+                        {l.proteina ? ", con proteína" : ""}
                       </span>
                     </span>
-                    <span className="linea__precio num">{pesos(subtotal(l))}</span>
+                    <span className="linea__precio num">
+                      {pesos(subtotal(l))}
+                    </span>
                     <span className="linea__acciones">
                       <NumberInput
                         label={`Cantidad de ${pack.nombre}, ${plan.nombre}`}
                         isLabelHidden
                         value={l.cantidad}
-                        onChange={(v) => onCantidad(l.clave, Math.max(1, Math.min(10, Math.round(v || 1))))}
+                        onChange={(v) =>
+                          onCantidad(
+                            l.clave,
+                            Math.max(1, Math.min(10, Math.round(v || 1))),
+                          )
+                        }
                         min={1}
                         max={10}
                         isIntegerOnly
@@ -119,7 +145,9 @@ function PedidoForm({lineas, onCantidad, onQuitar}: Props) {
             </div>
           </dl>
           {conProteinaSinPrecio ? (
-            <p className="nota">La proteína tiene precio por confirmar y no está sumada.</p>
+            <p className="nota">
+              La proteína tiene precio por confirmar y no está sumada.
+            </p>
           ) : null}
 
           <SegmentedControl
@@ -129,14 +157,23 @@ function PedidoForm({lineas, onCantidad, onQuitar}: Props) {
             layout="fill"
             size="lg"
           >
-            <SegmentedControlItem value="retiro" label="Retiro en el gimnasio" />
-            <SegmentedControlItem value="entrega" label="Entrega en el conjunto" />
+            <SegmentedControlItem
+              value="retiro"
+              label="Retiro en el gimnasio"
+            />
+            <SegmentedControlItem
+              value="entrega"
+              label="Entrega en el conjunto"
+            />
           </SegmentedControl>
 
-          {forma === 'retiro' && config.puntosRetiro.length > 1 ? (
+          {forma === "retiro" && config.puntosRetiro.length > 1 ? (
             <Selector
               label="Punto de retiro"
-              options={config.puntosRetiro.map((p) => ({value: p.id, label: p.nombre}))}
+              options={config.puntosRetiro.map((p) => ({
+                value: p.id,
+                label: p.nombre,
+              }))}
               value={puntoId}
               onChange={(v) => setPuntoId(v ?? config.puntosRetiro[0].id)}
             />
@@ -152,7 +189,13 @@ function PedidoForm({lineas, onCantidad, onQuitar}: Props) {
             size="lg"
           />
 
-          <Button variant="primary" size="lg" label="Pedir por WhatsApp" onClick={pedir} />
+          <Button
+            variant="whatsapp"
+            size="lg"
+            label="Pedir por WhatsApp"
+            href={enlace}
+            onClick={pedir}
+          />
           <p className="form__error" role="alert">
             {error}
           </p>

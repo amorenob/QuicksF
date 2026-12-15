@@ -440,6 +440,11 @@
     color: var(--color-on-error-muted);
   }
 
+  .astryx-button[data-variant="whatsapp"] {
+    background-color: #117a3f;
+    color: #ffffff;
+  }
+
   .astryx-badge[data-variant="neutral"] {
     background-color: var(--color-background-gray);
     color: var(--color-text-gray);

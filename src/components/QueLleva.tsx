@@ -1,24 +1,29 @@
-import type {CSSProperties} from 'react';
-import {preparacion, type Pack} from '../data/packs';
-import {gramosTotales} from '../lib/pedido';
+import type { CSSProperties } from "react";
+import { preparacion, type Pack } from "../data/packs";
+import { gramosTotales } from "../lib/pedido";
 
 /** "Qué lleva": gramos por ingrediente, nutrición y cómo prepararlo. */
-export function QueLleva({pack}: {pack: Pack}) {
+export function QueLleva({ pack }: { pack: Pack }) {
   const maximo = Math.max(...pack.ingredientes.map((i) => i.gramos));
   const n = pack.nutricion;
   const nutricion = [
-    {nombre: 'Calorías', valor: n ? `${n.calorias} kcal` : null},
-    {nombre: 'Proteína', valor: n ? `${n.proteinaG} g` : null},
-    {nombre: 'Fibra', valor: n ? `${n.fibraG} g` : null},
+    { nombre: "Calorías", valor: n ? `${n.calorias} kcal` : null },
+    { nombre: "Proteína", valor: n ? `${n.proteinaG} g` : null },
+    { nombre: "Fibra", valor: n ? `${n.fibraG} g` : null },
   ];
 
   return (
-    <section className="band band--pack lleva" aria-labelledby="lleva-titulo" id="que-lleva">
+    <section
+      className="band band--pack lleva"
+      aria-labelledby="lleva-titulo"
+      id="que-lleva"
+    >
       <div className="container lleva__grid">
         <header className="lleva__head">
           <h2 id="lleva-titulo">Qué lleva</h2>
           <p className="lead">
-            {pack.nombre}: {gramosTotales(pack)} g pesados uno a uno, sin azúcar añadida.
+            {pack.nombre}: {gramosTotales(pack)} g pesados uno a uno, sin azúcar
+            añadida.
           </p>
         </header>
 
@@ -30,7 +35,9 @@ export function QueLleva({pack}: {pack: Pack}) {
               <span
                 className="barra__fill"
                 aria-hidden="true"
-                style={{'--v': ing.gramos / maximo, '--i': i} as CSSProperties}
+                style={
+                  { "--v": ing.gramos / maximo, "--i": i } as CSSProperties
+                }
               />
             </li>
           ))}
@@ -40,7 +47,9 @@ export function QueLleva({pack}: {pack: Pack}) {
           {nutricion.map((x) => (
             <div key={x.nombre} className="nutri__item">
               <dt>{x.nombre}</dt>
-              <dd className={x.valor ? 'num' : 'nutri__pendiente'}>{x.valor ?? 'Por calcular'}</dd>
+              <dd className={x.valor ? "num" : "nutri__pendiente"}>
+                {x.valor ?? "Por calcular"}
+              </dd>
             </div>
           ))}
         </dl>

@@ -345,6 +345,10 @@ export const batidoTheme = {
       "variant:destructive": {
         "backgroundColor": "var(--color-error-muted)",
         "color": "var(--color-on-error-muted)"
+      },
+      "variant:whatsapp": {
+        "backgroundColor": "#117a3f",
+        "color": "#ffffff"
       }
     },
     "badge": {

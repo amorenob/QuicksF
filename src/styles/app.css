@@ -54,14 +54,17 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
   white-space: nowrap;
-  font-size: 1.1875rem;
+  font-size: 1rem;
   font-weight: var(--font-strong);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) linear;
 }
-.nav__link:hover { text-decoration-color: var(--pack-dark); }
+.nav__link:hover { background: var(--color-paper-2); }
 .nav__link:focus-visible, .nav__marca:focus-visible { outline: 3px solid var(--pack-ink); outline-offset: 3px; }
 
 /* ---------- Escenario de packs ---------- */
@@ -159,6 +162,7 @@ body {
   grid-template-areas:
     "count count"
     "name name"
+    "frase frase"
     "facts facts"
     "nav nav";
   gap: var(--space-xs) var(--space-md);
@@ -175,6 +179,7 @@ body {
   line-height: 1;
   color: var(--pack-ink);
 }
+.stage__frase { grid-area: frase; font-size: 1.1875rem; font-weight: var(--font-strong); line-height: 1.35; max-width: 34ch; }
 .stage__facts {
   grid-area: facts;
   font-size: 1.1875rem;
@@ -241,8 +246,9 @@ body {
 
 /* ---------- Bandas ---------- */
 .band { padding-block: var(--section-gap-s); }
-.band--paper { background: var(--color-paper); color: var(--color-ink); border-top: var(--rule-bar) solid var(--color-ink); }
-.band--paper2 { background: var(--color-paper-2); color: var(--color-ink); border-top: var(--rule-bar) solid var(--color-ink); }
+.band--paper { background: var(--color-paper); color: var(--color-ink); }
+.plan, .cargando { border-radius: 28px 28px 0 0; margin-top: var(--space-md); }
+.band--paper2 { background: var(--color-paper-2); color: var(--color-ink); }
 .band--pack { background: var(--pack-dark); color: var(--color-paper); }
 .band--pack :is(p, li, dt, dd, span, h2, h3) { color: var(--color-paper); }
 .band--paper :is(p, h2), .band--paper2 :is(p, h2) { color: var(--color-ink); }

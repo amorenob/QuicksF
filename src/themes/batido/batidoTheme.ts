@@ -29,6 +29,15 @@ export const batidoTheme = defineTheme({
     "--shadow-low": "none",
     "--shadow-med": "none",
   },
+  components: {
+    button: {
+      // Botón de WhatsApp: verde oscuro para que el texto blanco pase AA (5,4:1).
+      "variant:whatsapp": {
+        backgroundColor: "#117a3f",
+        color: "#ffffff",
+      },
+    },
+  },
 });
 
 export const colorModes = ["light"];
