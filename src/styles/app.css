@@ -1,4 +1,4 @@
-/* Hallmark · shape: Index-First (swapped to a full-screen pack stage, by request) · genre: playful · theme: Overprint (deal 2/3, seed packs-congelados-para-batidos-5325·9d6f4f8e·2026-12-15·r0) · job: buy · draw: 82fa33
+/* Hallmark · shape: Index-First (swapped to a full-screen pack stage, by request) · genre: playful · theme: Overprint with the owner's prototype faces, Fredoka over Nunito Sans (deal 2/3, seed packs-congelados-para-batidos-5325·9d6f4f8e·2026-12-15·r0) · job: buy · draw: 82fa33
  * hero: Counter (the pack on stage, claim above, price below) · nav: edge-aligned · footer: index columns · imagery: the product drawn as flat two-ink SVG, slots for photos · signature: the pack floods the page with its colour and its ingredients spread around it · overprint: pack colour as pass 1, pack dark as pass 2, newsprint stock
  * axes: light/grotesk-heavy/cool · posture: full-palette · contrast: pass (text on pack colour is large bold or sits on the dark pass) · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the five pack colours replace the theme's two fixed inks, so each pack is printed as its own two-pass run */
@@ -47,9 +47,7 @@ body {
 .nav__marca {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-stretch: var(--display-stretch);
   font-size: var(--text-lg);
-  text-transform: uppercase;
   line-height: 1;
 }
 .nav__link {
@@ -77,9 +75,7 @@ body {
 .stage__top { padding-top: var(--space-lg); }
 .stage__claim {
   max-width: 14ch;
-  font-size: clamp(1.75rem, 7.4vw, 4.25rem);
-  font-stretch: var(--display-stretch);
-  text-transform: uppercase;
+  font-size: clamp(2.25rem, 10vw, 4.75rem);
   line-height: 1.02;
   color: var(--pack-ink);
 }
@@ -108,6 +104,7 @@ body {
   width: 40%;
   height: 40%;
   object-fit: cover;
+  border-radius: var(--radius-card);
   outline: var(--rule-bar) solid var(--pack-dark);
   filter: none;
   animation: bolsa-entra var(--dur-long) var(--ease-out) both;
@@ -121,7 +118,6 @@ body {
 .bolsa__seg {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-stretch: var(--display-stretch);
   font-size: 34px;
 }
 .bolsa__marca {
@@ -143,13 +139,13 @@ body {
 }
 .ingrediente__img, .ingrediente__dibujo { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .ingrediente__nombre {
-  padding: 2px 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-stretch: 112%;
-  font-size: max(0.6875rem, 2.9cqi);
+  font-size: max(0.8125rem, 3.4cqi);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -175,9 +171,7 @@ body {
 .stage__name {
   grid-area: name;
   max-width: none;
-  font-size: clamp(1.5rem, 7.2vw, 4rem);
-  font-stretch: var(--display-stretch);
-  text-transform: uppercase;
+  font-size: clamp(2.125rem, 9.5vw, 4.25rem);
   line-height: 1;
   color: var(--pack-ink);
 }
@@ -190,7 +184,6 @@ body {
 .stage__price {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-stretch: 150%;
   font-size: 1.5rem;
 }
 .stage__nav {
@@ -209,6 +202,7 @@ body {
   width: 52px;
   height: 52px;
   border: 0;
+  border-radius: 50%;
   background: var(--pack-dark);
   color: var(--pack-dark-ink);
   cursor: pointer;
@@ -235,6 +229,7 @@ body {
   content: "";
   width: 18px;
   height: 18px;
+  border-radius: 50%;
   background: var(--dot);
   outline: 2px solid var(--pack-ink);
   transition: transform var(--dur-short) var(--ease-out);
@@ -242,7 +237,7 @@ body {
 .dot[aria-current="true"]::before { transform: scale(1.35); outline-width: 3px; }
 .dot:hover::before { transform: scale(1.2); }
 .dot[aria-current="true"]:hover::before { transform: scale(1.35); }
-.dot:focus-visible { outline: 3px solid var(--pack-ink); outline-offset: -2px; }
+.dot:focus-visible { outline: 3px solid var(--pack-ink); outline-offset: -2px; border-radius: 50%; }
 
 /* ---------- Bandas ---------- */
 .band { padding-block: var(--section-gap-s); }
@@ -252,7 +247,7 @@ body {
 .band--pack :is(p, li, dt, dd, span, h2, h3) { color: var(--color-paper); }
 .band--paper :is(p, h2), .band--paper2 :is(p, h2) { color: var(--color-ink); }
 .band--paper2 .nota { color: var(--color-muted); }
-.band h2 { text-transform: uppercase; font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 6vw, 3.5rem); }
+.band h2 { font-size: clamp(1.75rem, 6vw, 3.5rem); }
 
 .plan__grid, .lleva__grid, .pedido__grid {
   display: grid;
@@ -278,7 +273,7 @@ body {
   border-bottom: var(--rule-hair) solid color-mix(in oklab, var(--color-paper) 30%, transparent);
 }
 .barra__nombre { font-weight: 600; font-size: var(--text-lg); }
-.barra__g { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: 150%; font-size: var(--text-lg); }
+.barra__g { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); }
 .barra__fill {
   grid-column: 1 / -1;
   height: 14px;
@@ -296,7 +291,7 @@ body {
 .nutri dd { margin: 0; font-weight: 600; }
 .nutri__pendiente { font-style: normal; }
 
-.prepara h3 { text-transform: uppercase; font-stretch: var(--display-stretch); color: var(--color-paper); }
+.prepara h3 { color: var(--color-paper); }
 .pasos { display: grid; gap: var(--space-sm); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
 .paso { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); align-items: center; gap: var(--space-md); font-size: var(--text-lg); }
 .paso__n {
@@ -307,7 +302,6 @@ body {
   color: var(--pack-ink);
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-stretch: 150%;
   font-size: var(--text-xl);
 }
 
@@ -331,7 +325,7 @@ body {
 .totales > div { display: flex; justify-content: space-between; align-items: baseline; }
 .totales dt { font-weight: 600; }
 .totales dd { margin: 0; font-weight: 600; }
-.totales__total { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: 150%; font-size: var(--text-2xl); }
+.totales__total { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-2xl); }
 .nota { color: var(--color-muted); }
 .form__error { min-height: 1.5em; color: var(--color-error); font-weight: 600; }
 
@@ -339,7 +333,7 @@ body {
 .pie { background: var(--color-ink); color: var(--color-paper); padding-block: var(--space-2xl); }
 .pie__grid { display: grid; gap: var(--space-md); }
 .pie p { color: var(--color-paper); }
-.pie__marca { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: var(--text-xl); text-transform: uppercase; }
+.pie__marca { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-xl); }
 .pie__legal { max-width: 70ch; font-size: var(--text-sm); color: color-mix(in oklab, var(--color-paper) 82%, var(--color-ink)); }
 
 /* Barra de compra fija (modo pedido) */
@@ -386,8 +380,8 @@ body:has(.barra-compra) .pie { padding-bottom: calc(var(--space-2xl) + 72px); }
   .stage__info { grid-column: 1; grid-row: 2; align-self: start; padding-top: var(--space-lg); }
   .stage__art { grid-column: 2; grid-row: 1 / span 2; }
   .stage__slide { width: min(100%, 40rem, 76svh); }
-  .stage__claim { font-size: clamp(2.5rem, 4.2vw, 4.25rem); }
-  .stage__name { font-size: clamp(2rem, 3.6vw, 3.5rem); }
+  .stage__claim { font-size: clamp(3rem, 5vw, 4.75rem); }
+  .stage__name { font-size: clamp(2.5rem, 4vw, 4rem); }
 
   .plan__grid, .pedido__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .lleva__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "head barras" "nutri barras" "prepara prepara"; }

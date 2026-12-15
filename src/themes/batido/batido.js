@@ -92,8 +92,8 @@ export const batidoTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "Archivo, ui-sans-serif, system-ui, sans-serif",
-    "--font-family-heading": "Anybody, ui-sans-serif, system-ui, sans-serif",
+    "--font-family-body": "\"Nunito Sans\", system-ui, sans-serif",
+    "--font-family-heading": "Fredoka, ui-rounded, system-ui, sans-serif",
     "--font-family-code": "ui-monospace, \"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -203,10 +203,10 @@ export const batidoTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "0px",
-    "--radius-element": "0px",
-    "--radius-container": "0px",
-    "--radius-page": "0px",
+    "--radius-inner": "8px",
+    "--radius-element": "16px",
+    "--radius-container": "24px",
+    "--radius-page": "56px",
     "--radius-chat": "28px",
     "--radius-full": "9999px",
     "--shadow-low": "none",
@@ -521,12 +521,12 @@ export const batidoTheme = {
         "ratio": 1.2
       },
       "body": {
-        "family": "Archivo",
-        "fallbacks": "ui-sans-serif, system-ui, sans-serif"
+        "family": "Nunito Sans",
+        "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
-        "family": "Anybody",
-        "fallbacks": "ui-sans-serif, system-ui, sans-serif",
+        "family": "Fredoka",
+        "fallbacks": "ui-rounded, system-ui, sans-serif",
         "weights": {
           "3": "bold",
           "4": "bold"
@@ -538,8 +538,8 @@ export const batidoTheme = {
       }
     },
     "radius": {
-      "base": 0,
-      "multiplier": 0
+      "base": 4,
+      "multiplier": 2
     },
     "motion": {
       "fast": 125,

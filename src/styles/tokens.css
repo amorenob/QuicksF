@@ -16,9 +16,9 @@
   --color-accent-2: oklch(71% 0.19 50); --color-accent-2-ink: oklch(17% 0.008 60);
   --color-mix: oklch(35.5% 0.121 142);
   --blend: multiply; --texture-opacity: 0.06;
-  --font-display: "Anybody", ui-sans-serif, sans-serif; --font-body: "Archivo", ui-sans-serif, sans-serif;
-  --font-outlier: "Archivo Narrow", ui-sans-serif, sans-serif;
-  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --rule-bar: 4px;
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif; --font-body: "Nunito Sans", system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+  --radius-card: 16px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 4px;
   --shadow-card: none;
-  --tracking-display: -0.01em; --display-weight: 900; --display-stretch: 140%;
+  --tracking-display: 0; --display-weight: 700; --display-stretch: 100%;
 }
