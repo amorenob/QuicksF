@@ -101,7 +101,16 @@ body {
   background: transparent;
 }
 .pack-art svg { width: 100%; height: 100%; overflow: visible; }
-.pack-art[data-slot] { overflow: visible; }
+.pack-art[data-slot] { position: relative; overflow: visible; }
+/* La foto del pack va al centro, en color real, y los ingredientes siguen alrededor. */
+.pack-art[data-slot] > .pack-art__foto {
+  inset: 18% 22% 6%;
+  width: 56%;
+  height: 76%;
+  object-fit: contain;
+  filter: none;
+  animation: bolsa-entra var(--dur-long) var(--ease-out) both;
+}
 
 .bolsa {
   transform-box: fill-box;
@@ -376,7 +385,7 @@ body:has(.barra-compra) .pie { padding-bottom: calc(var(--space-2xl) + 72px); }
 
 @media (prefers-reduced-motion: reduce) {
   body { transition: none; }
-  .bolsa, .ingrediente, .barra__fill { animation: none; }
+  .bolsa, .ingrediente, .barra__fill, .pack-art__foto { animation: none; }
 }
 .band--pack .paso__n { color: var(--pack-ink); }
 .stage :is(p, h1, h2), .nav p { color: var(--pack-ink); }
