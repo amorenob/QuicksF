@@ -62,6 +62,9 @@ export type PlanId = (typeof planes)[number]["id"];
  * En el sitio publicado manda siempre `config.modo`.
  */
 export function modoActivo(): Modo {
+  // Vista previa: VITE_MODO=pedido npm run build arma el sitio en ese modo sin tocar este archivo.
+  const deEntorno = import.meta.env.VITE_MODO;
+  if (deEntorno === "pedido" || deEntorno === "lista-espera") return deEntorno;
   if (import.meta.env.DEV && typeof window !== "undefined") {
     const pedido = new URLSearchParams(window.location.search).get("modo");
     if (pedido === "pedido" || pedido === "lista-espera") return pedido;
