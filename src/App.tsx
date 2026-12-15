@@ -3,6 +3,7 @@ import { config, modoActivo, type PlanId } from "./config";
 import { packs } from "./data/packs";
 import {
   agregar,
+  fondoLegible,
   PAPEL,
   pesos,
   tintaSobre,
@@ -12,9 +13,9 @@ import {
 } from "./lib/pedido";
 import { PackStage } from "./components/PackStage";
 import { QueLleva } from "./components/QueLleva";
+import { TarjetaPlan } from "./components/TarjetaPlan";
 
 // Las partes con Astryx cargan aparte, para que el escenario de packs salga primero.
-const PlanPicker = lazy(() => import("./components/PlanPicker"));
 const Pedido = lazy(() => import("./components/Pedido"));
 const ListaEspera = lazy(() => import("./components/ListaEspera"));
 
@@ -39,9 +40,17 @@ export default function App() {
   // Cada pack pinta la página: color principal, oscuro y la tinta con mejor contraste.
   useEffect(() => {
     const raiz = document.documentElement.style;
-    raiz.setProperty("--pack", pack.color);
+    const fondo = fondoLegible(pack.color, pack.colorOscuro);
+    raiz.setProperty("--pack", fondo);
     raiz.setProperty("--pack-dark", pack.colorOscuro);
-    raiz.setProperty("--pack-ink", tintaSobre(pack.color));
+    raiz.setProperty("--pack-ink", tintaSobre(fondo));
+    // Vidrio de la tarjeta: aclara si la tinta es oscura y oscurece si es clara.
+    raiz.setProperty(
+      "--vidrio",
+      tintaSobre(fondo) === PAPEL
+        ? "rgb(0 0 0 / 0.14)"
+        : "rgb(255 255 255 / 0.2)",
+    );
     raiz.setProperty(
       "--pack-dark-ink",
       tintaSobre(pack.colorOscuro) === PAPEL
@@ -50,7 +59,7 @@ export default function App() {
     );
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", pack.color);
+      ?.setAttribute("content", fondo);
   }, [pack]);
 
   useEffect(() => {
@@ -83,10 +92,13 @@ export default function App() {
       </header>
 
       <main>
-        <PackStage indice={indice} onCambiar={setIndice} />
-        <Suspense fallback={<Cargando alto="32rem" />}>
-          <PlanPicker pack={pack} onAgregar={alAgregar} />
-        </Suspense>
+        <PackStage
+          indice={indice}
+          onCambiar={setIndice}
+          panel={
+            <TarjetaPlan pack={pack} lineas={lineas} onAgregar={alAgregar} />
+          }
+        />
         <QueLleva pack={pack} />
         <Suspense fallback={<Cargando id="pedido" alto="40rem" />}>
           {modo === "pedido" ? (

@@ -182,3 +182,29 @@ export const PAPEL = "#f4f1e8";
 export function tintaSobre(fondo: string): string {
   return contraste(fondo, TINTA) >= contraste(fondo, PAPEL) ? TINTA : PAPEL;
 }
+
+/** Mezcla dos colores hex: `peso` es cuánto entra del segundo (0 a 1). */
+export function mezclar(a: string, b: string, peso: number): string {
+  const n = (h: string) =>
+    [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [n(a), n(b)];
+  return (
+    "#" +
+    x
+      .map((v, i) => Math.round(v * (1 - peso) + y[i] * peso))
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
+/**
+ * Fondo de la página para un pack: su color, o si el texto pequeño no llega a 4.5:1
+ * (contraste AA), el mismo color mezclado con un poco de su tono oscuro hasta llegar.
+ */
+export function fondoLegible(color: string, oscuro: string): string {
+  for (let peso = 0; peso <= 0.5; peso += 0.05) {
+    const fondo = peso === 0 ? color : mezclar(color, oscuro, peso);
+    if (contraste(fondo, tintaSobre(fondo)) >= 4.5) return fondo;
+  }
+  return oscuro;
+}

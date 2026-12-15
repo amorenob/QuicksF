@@ -3,6 +3,7 @@ import {
   useRef,
   type CSSProperties,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { packs } from "../data/packs";
 import { gramosTotales, pesos } from "../lib/pedido";
@@ -11,6 +12,8 @@ import { PackArt } from "./PackArt";
 interface Props {
   indice: number;
   onCambiar: (indice: number) => void;
+  /** La tarjeta del plan: queda fija mientras cambian los packs, como en el reel. */
+  panel?: ReactNode;
 }
 
 const sinMovimiento = () =>
@@ -22,7 +25,7 @@ const sinMovimiento = () =>
  * (scroll-snap nativo), flechas, puntos y teclado. El pack activo entra girando y sus
  * ingredientes salen del centro; los demás esperan escondidos.
  */
-export function PackStage({ indice, onCambiar }: Props) {
+export function PackStage({ indice, onCambiar, panel }: Props) {
   const total = packs.length;
   const rail = useRef<HTMLDivElement>(null);
   const actual = useRef(indice);
@@ -106,9 +109,15 @@ export function PackStage({ indice, onCambiar }: Props) {
           >
             <PackArt pack={p} primero={k === 0} />
             <div className="slide__info">
-              <p className="stage__count num">
-                {String(k + 1).padStart(2, "0")} /{" "}
-                {String(total).padStart(2, "0")}
+              <p className="stage__meta num">
+                <span>
+                  {String(k + 1).padStart(2, "0")} /{" "}
+                  {String(total).padStart(2, "0")}
+                </span>
+                <span className="stage__linea" aria-hidden="true" />
+                <span>
+                  {gramosTotales(p)} g · {pesos(p.precio)}
+                </span>
               </p>
               <h2 className="stage__name">{p.nombre}</h2>
               <p className="stage__frase">{p.frase}</p>
@@ -118,18 +127,11 @@ export function PackStage({ indice, onCambiar }: Props) {
                 ))}
               </ul>
             </div>
-            <div className="slide__precio">
-              <p className="stage__facts">
-                <strong className="stage__price num">{pesos(p.precio)}</strong>
-                <span>el pack de {gramosTotales(p)} g, sin azúcar añadida</span>
-              </p>
-              <a className="stage__cta" href="#plan">
-                Elegir plan
-              </a>
-            </div>
           </section>
         ))}
       </div>
+
+      {panel}
 
       <p className="visually-hidden" aria-live="polite">
         {packs[indice].nombre}

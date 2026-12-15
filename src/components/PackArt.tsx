@@ -260,25 +260,53 @@ export function claveIngrediente(nombre: string): string {
 }
 
 /**
- * Lugares de los ingredientes alrededor del pack, como en el reel: sueltos, de distintos
- * tamaños y algo girados. x, y = centro en % de la escena; t = ancho en %; r = giro;
- * delante = si pasa por encima del pack. Ninguno queda debajo del pack.
+ * Lugares de los ingredientes, en % del ancho (x, t) y del alto (y) de la escena.
+ * Van a los lados del pack y uno arriba, con aire alrededor; ninguno debajo.
+ * r = giro; delante = si pasa por encima de la flecha.
  */
-const lugares: Array<{
-  x: number;
-  y: number;
-  t: number;
-  r: number;
-  delante: boolean;
-}> = [
-  { x: 13, y: 22, t: 22, r: -12, delante: false },
-  { x: 87, y: 18, t: 20, r: 14, delante: false },
-  { x: 88, y: 58, t: 24, r: 8, delante: true },
-  { x: 11, y: 62, t: 24, r: -6, delante: true },
-  { x: 82, y: 90, t: 18, r: 18, delante: true },
-  { x: 19, y: 92, t: 17, r: -18, delante: false },
-  { x: 50, y: 6, t: 15, r: 0, delante: false },
+const lugares: Array<{ x: number; y: number; t: number; r: number }> = [
+  { x: 11, y: 24, t: 17, r: -12 },
+  { x: 89, y: 22, t: 16, r: 14 },
+  { x: 90, y: 53, t: 18, r: 8 },
+  { x: 10, y: 55, t: 18, r: -6 },
+  { x: 88, y: 81, t: 15, r: 18 },
+  { x: 12, y: 82, t: 15, r: -18 },
+  { x: 50, y: 5, t: 11, r: 0 },
 ];
+
+/** Proporción de la escena (ancho / alto) y medidas del pack dentro de ella. */
+const ANCHO = 110;
+const ALTO = 100;
+const PACK_MEDIO_ANCHO = 24;
+const PACK_MEDIO_ALTO = 29;
+
+/** Flecha curva del pack al ingrediente, en unidades del viewBox (110 × 100). */
+function flecha(x: number, y: number, t: number, i: number): string {
+  const cx = ANCHO / 2;
+  const cy = ALTO / 2;
+  const tx = (x / 100) * ANCHO;
+  const ty = y;
+  const dx = tx - cx;
+  const dy = ty - cy;
+  const largo = Math.hypot(dx, dy);
+  const ux = dx / largo;
+  const uy = dy / largo;
+  const borde = Math.min(
+    dx === 0 ? Infinity : PACK_MEDIO_ANCHO / Math.abs(dx),
+    dy === 0 ? Infinity : PACK_MEDIO_ALTO / Math.abs(dy),
+  );
+  const x1 = cx + dx * borde + ux * 2;
+  const y1 = cy + dy * borde + uy * 2;
+  const radio = ((t / 100) * ANCHO) / 2;
+  const x2 = tx - ux * (radio * 0.8 + 2.5);
+  const y2 = ty - uy * (radio * 0.8 + 2.5);
+  const tramo = Math.hypot(x2 - x1, y2 - y1);
+  const signo = i % 2 === 0 ? 1 : -1;
+  const qx = (x1 + x2) / 2 - uy * tramo * 0.35 * signo;
+  const qy = (y1 + y2) / 2 + ux * tramo * 0.35 * signo;
+  const f = (n: number) => n.toFixed(1);
+  return `M${f(x1)} ${f(y1)} Q${f(qx)} ${f(qy)} ${f(x2)} ${f(y2)}`;
+}
 
 export function PackArt({
   pack,
@@ -304,6 +332,45 @@ export function PackArt({
       <span className="escena__marca" aria-hidden="true">
         {pack.nombre}
       </span>
+      {/* Flechas blancas curvas del pack a cada ingrediente. */}
+      <svg
+        className="escena__flechas"
+        viewBox={`0 0 ${ANCHO} ${ALTO}`}
+        aria-hidden="true"
+      >
+        <defs>
+          <marker
+            id={`punta-${pack.id}`}
+            viewBox="0 0 10 10"
+            refX="6"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto-start-reverse"
+          >
+            <path
+              d="M1 1 L7 5 L1 9"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </marker>
+        </defs>
+        {pack.ingredientes.slice(0, lugares.length).map((ing, i) => {
+          const l = lugares[i];
+          return (
+            <path
+              key={ing.nombre}
+              d={flecha(l.x, l.y, l.t, i)}
+              pathLength={1}
+              markerEnd={`url(#punta-${pack.id})`}
+              style={{ "--i": i } as CSSProperties}
+            />
+          );
+        })}
+      </svg>
       {pack.ingredientes.slice(0, lugares.length).map((ing, i) => {
         const clave = claveIngrediente(ing.nombre);
         const imagen = imagenesIngredientes[clave];
@@ -315,13 +382,13 @@ export function PackArt({
           width: `${l.t}%`,
           "--r": `${l.r}deg`,
           "--dx": `${(50 - l.x) * 0.9}cqi`,
-          "--dy": `${(50 - l.y) * 0.9}cqi`,
+          "--dy": `${((50 - l.y) * 0.9 * ALTO) / ANCHO}cqi`,
           "--i": i,
         } as CSSProperties;
         return (
           <span
             key={ing.nombre}
-            className={l.delante ? "flota flota--delante" : "flota"}
+            className="flota"
             style={estilo}
             aria-hidden="true"
           >
