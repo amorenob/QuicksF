@@ -5,8 +5,8 @@ import { PAPEL } from "../lib/pedido";
 import { imagenesIngredientes } from "../data/ingredientes";
 
 /**
- * Ilustración provisional del pack. Cuando el pack tenga `foto`, se muestra la foto
- * en el mismo espacio (data-slot) y esta ilustración desaparece.
+ * Escena del pack, inspirada en el reel: nombre gigante detrás, el pack al centro y sus
+ * ingredientes flotando alrededor. Si el pack no tiene `foto`, se dibuja una bolsa.
  *
  * Todo se dibuja con dos tintas: el color oscuro del pack y el papel.
  */
@@ -259,15 +259,26 @@ export function claveIngrediente(nombre: string): string {
   return base.split(" ")[0];
 }
 
-/** Posiciones en anillo alrededor del pack, en un viewBox de 400×400, empezando arriba. */
-function posiciones(n: number): Array<[number, number]> {
-  const salida: Array<[number, number]> = [];
-  for (let i = 0; i < n; i++) {
-    const angulo = (-90 + (360 / n) * i) * (Math.PI / 180);
-    salida.push([200 + Math.cos(angulo) * 158, 200 + Math.sin(angulo) * 150]);
-  }
-  return salida;
-}
+/**
+ * Lugares de los ingredientes alrededor del pack, como en el reel: sueltos, de distintos
+ * tamaños y algo girados. x, y = centro en % de la escena; t = ancho en %; r = giro;
+ * delante = si pasa por encima del pack. Ninguno queda debajo del pack.
+ */
+const lugares: Array<{
+  x: number;
+  y: number;
+  t: number;
+  r: number;
+  delante: boolean;
+}> = [
+  { x: 13, y: 22, t: 22, r: -12, delante: false },
+  { x: 87, y: 18, t: 20, r: 14, delante: false },
+  { x: 88, y: 58, t: 24, r: 8, delante: true },
+  { x: 11, y: 62, t: 24, r: -6, delante: true },
+  { x: 82, y: 90, t: 18, r: 18, delante: true },
+  { x: 19, y: 92, t: 17, r: -18, delante: false },
+  { x: 50, y: 6, t: 15, r: 0, delante: false },
+];
 
 export function PackArt({
   pack,
@@ -278,100 +289,106 @@ export function PackArt({
 }) {
   const tinta = pack.colorOscuro;
   const papel = PAPEL;
-  const lugares = posiciones(pack.ingredientes.length);
   const descripcion = `Pack ${pack.nombre}: ${pack.ingredientes.map((i) => i.nombre.toLowerCase()).join(", ")}.`;
+  const carga = primero ? "eager" : "lazy";
 
   return (
     <figure
-      className="pack-art"
-      data-slot={`pack-${pack.id}`}
+      className="escena"
+      data-pack={pack.id}
       data-alt={descripcion}
       role="img"
       aria-label={descripcion}
     >
-      {pack.foto ? null : (
-        <svg data-keep viewBox="0 0 400 400" aria-hidden="true">
-          <g transform="translate(200 215)">
-            <g className="bolsa">
-              {/* Bolsa congelada: borde sellado arriba, etiqueta en papel. */}
-              <path
-                d="M-78 -96 L-66 -108 L-54 -96 L-42 -108 L-30 -96 L-18 -108 L-6 -96 L6 -108 L18 -96 L30 -108 L42 -96 L54 -108 L66 -96 L78 -108 L78 104 L-78 104Z"
-                fill={papel}
+      {/* El nombre gigante detrás del pack, como en el reel. */}
+      <span className="escena__marca" aria-hidden="true">
+        {pack.nombre}
+      </span>
+      {pack.ingredientes.slice(0, lugares.length).map((ing, i) => {
+        const clave = claveIngrediente(ing.nombre);
+        const imagen = imagenesIngredientes[clave];
+        const forma = formas[clave];
+        const l = lugares[i];
+        const estilo = {
+          left: `${l.x}%`,
+          top: `${l.y}%`,
+          width: `${l.t}%`,
+          "--r": `${l.r}deg`,
+          "--dx": `${(50 - l.x) * 0.9}cqi`,
+          "--dy": `${(50 - l.y) * 0.9}cqi`,
+          "--i": i,
+        } as CSSProperties;
+        return (
+          <span
+            key={ing.nombre}
+            className={l.delante ? "flota flota--delante" : "flota"}
+            style={estilo}
+            aria-hidden="true"
+          >
+            {imagen ? (
+              <img
+                draggable={false}
+                src={rutaPublica(imagen)}
+                alt=""
+                width={360}
+                height={360}
+                loading={carga}
+                decoding="async"
               />
-              <rect x="-78" y="-86" width="156" height="8" fill={tinta} />
-              <rect x="-62" y="-50" width="124" height="112" fill={tinta} />
-              <text
-                x="0"
-                y="-6"
-                textAnchor="middle"
-                className="bolsa__seg"
-                fill={papel}
-              >
-                40 s
-              </text>
-              <text
-                x="0"
-                y="34"
-                textAnchor="middle"
-                className="bolsa__marca"
-                fill={papel}
-              >
-                {config.marca}
-              </text>
-              <rect x="-62" y="76" width="124" height="4" fill={tinta} />
-            </g>
+            ) : (
+              <svg viewBox="-32 -32 64 64">
+                {forma ? forma(tinta, papel) : <circle r="22" fill={tinta} />}
+              </svg>
+            )}
+          </span>
+        );
+      })}
+      {pack.foto ? (
+        <img
+          className="escena__pack"
+          draggable={false}
+          loading={carga}
+          src={rutaPublica(pack.foto)}
+          alt=""
+          width={600}
+          height={720}
+          decoding="async"
+        />
+      ) : (
+        <svg
+          className="escena__pack"
+          data-keep
+          viewBox="-90 -120 180 236"
+          aria-hidden="true"
+        >
+          <g className="bolsa">
+            <path
+              d="M-78 -96 L-66 -108 L-54 -96 L-42 -108 L-30 -96 L-18 -108 L-6 -96 L6 -108 L18 -96 L30 -108 L42 -96 L54 -108 L66 -96 L78 -108 L78 104 L-78 104Z"
+              fill={papel}
+            />
+            <rect x="-78" y="-86" width="156" height="8" fill={tinta} />
+            <rect x="-62" y="-50" width="124" height="112" fill={tinta} />
+            <text
+              x="0"
+              y="-6"
+              textAnchor="middle"
+              className="bolsa__seg"
+              fill={papel}
+            >
+              40 s
+            </text>
+            <text
+              x="0"
+              y="34"
+              textAnchor="middle"
+              className="bolsa__marca"
+              fill={papel}
+            >
+              {config.marca}
+            </text>
           </g>
         </svg>
       )}
-      {pack.foto ? (
-        <img
-          className="pack-art__foto"
-          draggable={false}
-          loading={primero ? "eager" : "lazy"}
-          src={rutaPublica(pack.foto)}
-          alt=""
-          width={800}
-          height={800}
-          decoding="async"
-        />
-      ) : null}
-      <ul className="ingredientes" data-keep aria-hidden="true">
-        {pack.ingredientes.map((ing, i) => {
-          const clave = claveIngrediente(ing.nombre);
-          const forma = formas[clave];
-          const imagen = imagenesIngredientes[clave];
-          const [x, y] = lugares[i];
-          // Posición en % del cuadro; el desplazamiento de la animación en unidades del contenedor.
-          const estilo = {
-            left: `${(x / 400) * 100}%`,
-            top: `${(y / 400) * 100}%`,
-            "--dx": ((x - 200) / 400) * 100,
-            "--dy": ((y - 200) / 400) * 100,
-            "--i": i,
-          } as CSSProperties;
-          return (
-            <li key={ing.nombre} className="ingrediente" style={estilo}>
-              {imagen ? (
-                <img
-                  className="ingrediente__img"
-                  draggable={false}
-                  src={rutaPublica(imagen)}
-                  alt=""
-                  width={360}
-                  height={360}
-                  loading={primero ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              ) : (
-                <svg className="ingrediente__dibujo" viewBox="-32 -32 64 64">
-                  {forma ? forma(tinta, papel) : <circle r="22" fill={tinta} />}
-                </svg>
-              )}
-              <span className="ingrediente__nombre">{ing.nombre}</span>
-            </li>
-          );
-        })}
-      </ul>
     </figure>
   );
 }

@@ -104,24 +104,28 @@ export function PackStage({ indice, onCambiar }: Props) {
             aria-label={`${k + 1} de ${total}: ${p.nombre}`}
             aria-hidden={k === indice ? undefined : true}
           >
-            <div className="slide__inner container">
-              <div className="stage__art">
-                <PackArt pack={p} primero={k === 0} />
-              </div>
-              <div className="slide__info">
-                <p className="stage__count num" aria-hidden="true">
-                  {String(k + 1).padStart(2, "0")}/
-                  {String(total).padStart(2, "0")}
-                </p>
-                <h2 className="stage__name">{p.nombre}</h2>
-                <p className="stage__frase">{p.frase}</p>
-                <p className="stage__facts">
-                  <strong className="stage__price num">
-                    {pesos(p.precio)}
-                  </strong>{" "}
-                  el pack de {gramosTotales(p)} g, sin azúcar añadida.
-                </p>
-              </div>
+            <PackArt pack={p} primero={k === 0} />
+            <div className="slide__info">
+              <p className="stage__count num">
+                {String(k + 1).padStart(2, "0")} /{" "}
+                {String(total).padStart(2, "0")}
+              </p>
+              <h2 className="stage__name">{p.nombre}</h2>
+              <p className="stage__frase">{p.frase}</p>
+              <ul className="stage__tags" aria-label="Ingredientes">
+                {p.ingredientes.map((ing) => (
+                  <li key={ing.nombre}>{ing.nombre}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="slide__precio">
+              <p className="stage__facts">
+                <strong className="stage__price num">{pesos(p.precio)}</strong>
+                <span>el pack de {gramosTotales(p)} g, sin azúcar añadida</span>
+              </p>
+              <a className="stage__cta" href="#plan">
+                Elegir plan
+              </a>
             </div>
           </section>
         ))}
@@ -152,7 +156,17 @@ export function PackStage({ indice, onCambiar }: Props) {
                 aria-current={i === indice ? "true" : undefined}
                 onClick={() => irA(i)}
                 style={{ "--dot": p.color } as CSSProperties}
-              />
+              >
+                {p.foto ? (
+                  <img
+                    src={import.meta.env.BASE_URL + p.foto.replace(/^\//, "")}
+                    alt=""
+                    width={36}
+                    height={44}
+                    loading="lazy"
+                  />
+                ) : null}
+              </button>
             </li>
           ))}
         </ol>
