@@ -20,7 +20,7 @@
 
 body {
   background-color: var(--pack);
-  transition: background-color var(--dur-long) var(--ease-out);
+  transition: background-color 200ms linear 100ms;
 }
 
 .saltar {
@@ -102,25 +102,18 @@ body {
 }
 /* La fila de packs: se desliza con el dedo, como el prototipo. */
 .rail {
-  display: flex;
+  display: grid;
   flex: 1;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.rail::-webkit-scrollbar {
-  display: none;
+  touch-action: pan-y;
+  user-select: none;
 }
 .rail:focus-visible {
   outline: 3px solid var(--pack-ink);
   outline-offset: -3px;
 }
 .slide {
-  flex: 0 0 100%;
+  grid-area: 1 / 1;
   min-width: 0;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -165,7 +158,7 @@ body {
   width: auto;
   object-fit: contain;
   translate: -50% -50%;
-  filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.28));
+  filter: blur(0) drop-shadow(0 18px 22px rgb(0 0 0 / 0.28));
 }
 .flota {
   position: absolute;
@@ -222,58 +215,90 @@ body {
   font-size: 15px;
 }
 
-/* Transiciones: el pack llega desde la derecha girando, el nombre se desliza y los
-   ingredientes salen desde el centro, uno tras otro. */
+/* Transiciones, medidas cuadro a cuadro en el reel (30 cuadros por segundo, el clic en 0 ms):
+   - Fondo: se funde al color nuevo entre ~100 y ~300 ms.
+   - Textos de la izquierda: no se mueven de lado. El viejo se desenfoca y se apaga antes
+     de 100 ms; el título nuevo aparece desenfocado en el mismo sitio (~60 ms) y está
+     nítido hacia 250 ms; la descripción va un poco después y las etiquetas al final (~400 ms).
+   - Nombre gigante: el viejo se queda y se apaga hacia 250 ms; el nuevo sube desde abajo.
+   - Pack: el nuevo entra desde la derecha (visible a 120 ms, al centro a ~330 ms); el viejo
+     se corre un poco a la izquierda, sigue nítido hasta ~220 ms y luego se borra.
+   - Ingredientes: los viejos se apagan hacia 300 ms; los nuevos aparecen en su sitio.
+   - Tarjeta del plan: no se mueve; cambia su contenido y su tono. */
+.slide.on {
+  z-index: 2;
+}
+.slide:not(.on) {
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 450ms;
+}
 .escena__pack {
   transition:
-    transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 450ms ease-out;
+    transform 340ms cubic-bezier(0.3, 0.1, 0.3, 1) 50ms,
+    opacity 180ms linear 60ms;
 }
 .slide:not(.on) .escena__pack {
-  transform: translateX(28%) rotate(10deg) scale(0.82);
+  transform: translateX(30cqi) scale(0.97);
   opacity: 0;
+}
+.slide.sale .escena__pack {
+  transform: translateX(-10cqi) scale(0.98);
+  filter: blur(6px) drop-shadow(0 18px 22px rgb(0 0 0 / 0.28));
+  transition:
+    transform 340ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 100ms linear 250ms,
+    filter 120ms linear 210ms;
 }
 .escena__marca {
   transition:
-    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 500ms ease-out;
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms,
+    opacity 200ms ease-out 60ms;
 }
 .slide:not(.on) .escena__marca {
-  transform: translateX(18%);
+  transform: translateY(40%);
   opacity: 0;
+}
+.slide.sale .escena__marca {
+  transform: none;
+  transition: opacity 150ms linear 100ms;
 }
 .flota {
   transition:
-    transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 500ms ease-out;
-  transition-delay: calc(120ms + var(--i) * 50ms);
+    opacity 200ms ease-out calc(150ms + var(--i) * 25ms),
+    filter 200ms ease-out calc(150ms + var(--i) * 25ms);
 }
 .slide:not(.on) .flota {
-  transform: translate(var(--dx), var(--dy)) scale(0.3);
   opacity: 0;
-  transition-delay: 0ms;
+  filter: blur(6px);
 }
-/* Textos como en el reel: entran desenfocados y se aclaran; los de salida se difuminan. */
+.slide.sale .flota {
+  transition:
+    opacity 150ms linear 150ms,
+    filter 150ms linear 150ms;
+}
 .slide__info > * {
   transition:
-    filter 450ms ease-out,
-    opacity 450ms ease-out,
-    transform 550ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.slide.on .slide__info > :nth-child(2) {
-  transition-delay: 60ms;
+    filter 200ms ease-out 60ms,
+    opacity 200ms ease-out 60ms,
+    transform 200ms ease-out 60ms;
 }
 .slide.on .slide__info > :nth-child(3) {
-  transition-delay: 120ms;
+  transition-delay: 140ms;
 }
 .slide.on .slide__info > :nth-child(4) {
-  transition-delay: 180ms;
+  transition-delay: 220ms;
+  transition-duration: 220ms;
 }
 .slide:not(.on) .slide__info > * {
-  filter: blur(10px);
+  filter: blur(8px);
   opacity: 0;
-  transform: translateY(6px);
-  transition-duration: 250ms;
+  transform: translateY(4px);
+}
+.slide.sale .slide__info > * {
+  transform: none;
+  transition-duration: 100ms;
+  transition-delay: 0ms;
 }
 
 .slide__info {
@@ -980,8 +1005,8 @@ body:has(.barra-compra) .pie {
   .dot {
     transition: none;
   }
-  .rail {
-    scroll-behavior: auto;
+  .slide:not(.on) {
+    transition: none;
   }
 }
 .band--pack .paso__n {

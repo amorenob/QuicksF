@@ -1,6 +1,8 @@
 import {
   useEffect,
   useRef,
+  useState,
+  type PointerEvent,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
@@ -16,55 +18,42 @@ interface Props {
   panel?: ReactNode;
 }
 
-const sinMovimiento = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /**
- * Carrusel a pantalla completa, como el prototipo: una fila que se desliza con el dedo
- * (scroll-snap nativo), flechas, puntos y teclado. El pack activo entra girando y sus
- * ingredientes salen del centro; los demás esperan escondidos.
+ * Escenario a pantalla completa, como el reel: los packs no se desplazan de lado, se
+ * reemplazan en el mismo lugar. Los textos de la izquierda se desvanecen sin moverse,
+ * el nombre gigante corre hacia la izquierda y el pack nuevo llega desde la derecha.
+ * Se cambia con el dedo (deslizar), flechas, miniaturas y teclado.
  */
 export function PackStage({ indice, onCambiar, panel }: Props) {
   const total = packs.length;
-  const rail = useRef<HTMLDivElement>(null);
-  const actual = useRef(indice);
-  // Mientras el carrusel va hacia un pack elegido con flechas o puntos, se ignoran los de paso.
-  const destino = useRef<number | null>(null);
-  useEffect(() => {
-    actual.current = indice;
-  }, [indice]);
+  // El pack que acaba de salir, para animar su salida hacia la izquierda.
+  const [saliente, setSaliente] = useState<number | null>(null);
+  const reloj = useRef<number | undefined>(undefined);
+  const toque = useRef<{ x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    const fila = rail.current;
-    if (!fila) return;
-    const observador = new IntersectionObserver(
-      (entradas) => {
-        for (const e of entradas) {
-          if (!e.isIntersecting || e.intersectionRatio < 0.6) continue;
-          const k = Number((e.target as HTMLElement).dataset.k);
-          if (destino.current !== null) {
-            if (k !== destino.current) continue;
-            destino.current = null;
-          }
-          if (k !== actual.current) onCambiar(k);
-        }
-      },
-      { root: fila, threshold: [0.6] },
-    );
-    for (const s of Array.from(fila.children)) observador.observe(s);
-    return () => observador.disconnect();
-  }, [onCambiar]);
+  useEffect(() => () => window.clearTimeout(reloj.current), []);
 
   const irA = (k: number) => {
-    const fila = rail.current;
     const meta = (k + total) % total;
-    destino.current = meta;
+    if (meta === indice) return;
+    setSaliente(indice);
+    window.clearTimeout(reloj.current);
+    reloj.current = window.setTimeout(() => setSaliente(null), 700);
     onCambiar(meta);
-    fila?.scrollTo({
-      left: meta * fila.clientWidth,
-      behavior: sinMovimiento() ? "auto" : "smooth",
-    });
+  };
+
+  const alTocar = (e: PointerEvent<HTMLDivElement>) => {
+    toque.current = { x: e.clientX, y: e.clientY };
+  };
+  const alSoltar = (e: PointerEvent<HTMLDivElement>) => {
+    const inicio = toque.current;
+    toque.current = null;
+    if (!inicio) return;
+    const dx = e.clientX - inicio.x;
+    const dy = e.clientY - inicio.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      irA(dx < 0 ? indice + 1 : indice - 1);
+    }
   };
 
   const alTeclado = (e: KeyboardEvent) => {
@@ -93,15 +82,23 @@ export function PackStage({ indice, onCambiar, panel }: Props) {
 
       <div
         className="rail"
-        ref={rail}
         tabIndex={0}
         aria-label="Sabores, desliza para cambiar"
+        onPointerDown={alTocar}
+        onPointerUp={alSoltar}
+        onPointerCancel={() => (toque.current = null)}
       >
         {packs.map((p, k) => (
           <section
             key={p.id}
             data-k={k}
-            className={k === indice ? "slide on" : "slide"}
+            className={
+              k === indice
+                ? "slide on"
+                : k === saliente
+                  ? "slide sale"
+                  : "slide"
+            }
             role="group"
             aria-roledescription="pack"
             aria-label={`${k + 1} de ${total}: ${p.nombre}`}
