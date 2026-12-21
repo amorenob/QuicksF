@@ -28,6 +28,10 @@ export interface Pack {
   color: string;
   /** Color oscuro: bloques, barras y la ilustración. */
   colorOscuro: string;
+  /** Acento claro: opción elegida, botón de agregar y aro de la miniatura (lleva texto oscuro). */
+  acento: string;
+  /** Color vivo para fondos oscuros: una letra del nombre en el pie. */
+  vivo: string;
   /** Frase corta bajo el nombre (del prototipo aprobado). */
   frase: string;
   nutricion: Nutricion | null;
@@ -50,6 +54,8 @@ export const packs: Pack[] = [
     precio: 8500,
     color: "#2f9e44",
     colorOscuro: "#1b5e2a",
+    acento: "#d9f24f",
+    vivo: "#7fdc5f",
     frase: "Espinaca, piña y mango con un toque de jengibre.",
     nutricion: null,
     foto: "/packs/verde-tropical.webp",
@@ -67,6 +73,8 @@ export const packs: Pack[] = [
     precio: 8500,
     color: "#c2255c",
     colorOscuro: "#7a1238",
+    acento: "#ffc4dd",
+    vivo: "#f5548e",
     frase: "Frutos rojos, banano y avena para después de entrenar.",
     nutricion: null,
     foto: "/packs/recuperacion.webp",
@@ -84,6 +92,8 @@ export const packs: Pack[] = [
     precio: 8500,
     color: "#8b5a2b",
     colorOscuro: "#4e3015",
+    acento: "#f9b572",
+    vivo: "#c98a4e",
     frase: "Banano, cacao y mantequilla de maní, con avena.",
     nutricion: null,
     foto: "/packs/choco-mani.webp",
@@ -100,6 +110,8 @@ export const packs: Pack[] = [
     precio: 7500,
     color: "#f08c00",
     colorOscuro: "#9a5800",
+    acento: "#fff0bf",
+    vivo: "#ffa928",
     frase: "Mango, piña, papaya y maracuyá.",
     nutricion: null,
     foto: "/packs/tropical.webp",
@@ -117,6 +129,8 @@ export const packs: Pack[] = [
     precio: 8500,
     color: "#d6336c",
     colorOscuro: "#8a1c44",
+    acento: "#ffd6a0",
+    vivo: "#ff7a6b",
     frase: "Mora, fresa, guayaba y un poco de remolacha.",
     nutricion: null,
     foto: "/packs/rojo-antioxidante.webp",

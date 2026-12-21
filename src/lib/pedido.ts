@@ -198,13 +198,14 @@ export function mezclar(a: string, b: string, peso: number): string {
 }
 
 /**
- * Fondo de la página para un pack: su color, o si el texto pequeño no llega a 4.5:1
- * (contraste AA), el mismo color mezclado con un poco de su tono oscuro hasta llegar.
+ * Fondo de la página para un pack: su color, oscurecido lo justo para que el texto claro
+ * pequeño llegue a 4.5:1 (contraste AA), como en el reel. Si el color es muy luminoso
+ * (el naranja) y habría que apagarlo demasiado, se queda como está y lleva texto oscuro.
  */
 export function fondoLegible(color: string, oscuro: string): string {
   for (let peso = 0; peso <= 0.5; peso += 0.05) {
-    const fondo = peso === 0 ? color : mezclar(color, oscuro, peso);
-    if (contraste(fondo, tintaSobre(fondo)) >= 4.5) return fondo;
+    const fondo = mezclar(color, oscuro, peso);
+    if (contraste(fondo, PAPEL) >= 4.5) return fondo;
   }
-  return oscuro;
+  return contraste(color, TINTA) >= 4.5 ? color : oscuro;
 }

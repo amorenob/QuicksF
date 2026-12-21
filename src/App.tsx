@@ -1,23 +1,32 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { config, modoActivo, type PlanId } from "./config";
-import { packs } from "./data/packs";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { config, modoActivo } from "./config";
+import { packs, type Pack } from "./data/packs";
 import {
   agregar,
+  buscarPlan,
   fondoLegible,
   PAPEL,
   pesos,
+  subtotal,
   tintaSobre,
   total,
   totalPacks,
   type LineaPedido,
 } from "./lib/pedido";
+import { Banda } from "./components/Banda";
 import { PackStage } from "./components/PackStage";
+import { Pie } from "./components/Pie";
 import { QueLleva } from "./components/QueLleva";
-import { TarjetaPlan } from "./components/TarjetaPlan";
+import { Sabores } from "./components/Sabores";
+import { TarjetaPlan, type Eleccion } from "./components/TarjetaPlan";
+import { Toques } from "./components/Toques";
 
 // Las partes con Astryx cargan aparte, para que el escenario de packs salga primero.
 const Pedido = lazy(() => import("./components/Pedido"));
 const ListaEspera = lazy(() => import("./components/ListaEspera"));
+
+/** Cuánto dura en pantalla el aviso de "agregado", en ms (medido en el reel). */
+const AVISO_DURA = 2400;
 
 function Cargando({ id, alto }: { id?: string; alto: string }) {
   return (
@@ -29,33 +38,37 @@ function Cargando({ id, alto }: { id?: string; alto: string }) {
     />
   );
 }
-import { Pie } from "./components/Pie";
 
 export default function App() {
   const modo = modoActivo();
   const [indice, setIndice] = useState(0);
   const [lineas, setLineas] = useState<LineaPedido[]>([]);
+  const [eleccion, setEleccion] = useState<Eleccion>({
+    planId: "semana",
+    proteina: false,
+    cantidad: 1,
+  });
+  const [aviso, setAviso] = useState({ texto: "", visible: false });
+  const relojAviso = useRef<number | undefined>(undefined);
+  // El botón de la tarjeta todavía no se ha visto: está más abajo en la pantalla.
+  const botonTarjeta = useRef<HTMLDivElement>(null);
+  const [tarjetaAbajo, setTarjetaAbajo] = useState(false);
   const pack = packs[indice];
 
-  // Cada pack pinta la página: color principal, oscuro y la tinta con mejor contraste.
+  // Cada pack pinta la página. Los colores están registrados en app.css (@property),
+  // así que el navegador los funde del viejo al nuevo.
   useEffect(() => {
     const raiz = document.documentElement.style;
     const fondo = fondoLegible(pack.color, pack.colorOscuro);
     raiz.setProperty("--pack", fondo);
     raiz.setProperty("--pack-dark", pack.colorOscuro);
     raiz.setProperty("--pack-ink", tintaSobre(fondo));
-    // Vidrio de la tarjeta: aclara si la tinta es oscura y oscurece si es clara.
+    raiz.setProperty("--acento", pack.acento);
     raiz.setProperty(
       "--vidrio",
       tintaSobre(fondo) === PAPEL
-        ? "rgb(0 0 0 / 0.14)"
-        : "rgb(255 255 255 / 0.2)",
-    );
-    raiz.setProperty(
-      "--pack-dark-ink",
-      tintaSobre(pack.colorOscuro) === PAPEL
-        ? "var(--color-paper)"
-        : "var(--color-ink)",
+        ? "rgb(0 0 0 / 0.2)"
+        : "rgb(255 255 255 / 0.24)",
     );
     document
       .querySelector('meta[name="theme-color"]')
@@ -64,14 +77,40 @@ export default function App() {
 
   useEffect(() => {
     document.title = `${config.marca}: tu batido fit en 40 segundos`;
+    return () => window.clearTimeout(relojAviso.current);
   }, []);
 
-  const alAgregar = (planId: PlanId, cantidad: number, proteina: boolean) =>
-    setLineas((ls) =>
-      agregar(ls, { packId: pack.id, planId, cantidad, proteina }),
+  useEffect(() => {
+    const boton = botonTarjeta.current;
+    if (!boton) return;
+    const observador = new IntersectionObserver(([e]) =>
+      setTarjetaAbajo(!e.isIntersecting && e.boundingClientRect.top > 0),
     );
+    observador.observe(boton);
+    return () => observador.disconnect();
+  }, []);
+
+  const sumar = (p: Pack, e: Eleccion) => {
+    setLineas((ls) => agregar(ls, { packId: p.id, ...e }));
+    setAviso({ texto: `${p.nombre} se agregó a tu pedido`, visible: true });
+    window.clearTimeout(relojAviso.current);
+    relojAviso.current = window.setTimeout(
+      () => setAviso((a) => ({ ...a, visible: false })),
+      AVISO_DURA,
+    );
+  };
+  const sumarElegido = () => {
+    sumar(pack, eleccion);
+    setEleccion((e) => ({ ...e, cantidad: 1 }));
+  };
+
+  const ver = (k: number) => {
+    setIndice(k);
+    document.getElementById("packs")?.scrollIntoView();
+  };
 
   const cuantos = totalPacks(lineas);
+  const plan = buscarPlan(eleccion.planId);
 
   return (
     <>
@@ -96,7 +135,23 @@ export default function App() {
           indice={indice}
           onCambiar={setIndice}
           panel={
-            <TarjetaPlan pack={pack} lineas={lineas} onAgregar={alAgregar} />
+            <TarjetaPlan
+              pack={pack}
+              eleccion={eleccion}
+              onElegir={(cambio) => setEleccion((e) => ({ ...e, ...cambio }))}
+              onAgregar={sumarElegido}
+              refBoton={botonTarjeta}
+            />
+          }
+        />
+        <Banda />
+        <Sabores
+          onVer={ver}
+          onSumar={
+            modo === "pedido"
+              ? (p) =>
+                  sumar(p, { planId: "suelto", proteina: false, cantidad: 1 })
+              : undefined
           }
         />
         <QueLleva pack={pack} />
@@ -121,7 +176,34 @@ export default function App() {
 
       <Pie />
 
-      {modo === "pedido" && cuantos > 0 ? (
+      <p className={aviso.visible ? "aviso visible" : "aviso"} role="status">
+        {aviso.texto}
+      </p>
+
+      {tarjetaAbajo ? (
+        <aside className="barra-compra barra-compra--pack" aria-label="Pack en pantalla">
+          <p>
+            <strong>{pack.nombre}</strong>
+            <span className="num">
+              {plan.nombre},{" "}
+              {pesos(subtotal({ clave: "", packId: pack.id, ...eleccion }))}
+            </span>
+          </p>
+          {modo === "pedido" ? (
+            <button
+              type="button"
+              className="barra-compra__ir"
+              onClick={sumarElegido}
+            >
+              Agregar
+            </button>
+          ) : (
+            <a className="barra-compra__ir" href="#pedido">
+              Anotarme
+            </a>
+          )}
+        </aside>
+      ) : modo === "pedido" && cuantos > 0 ? (
         <aside className="barra-compra" aria-label="Resumen rápido">
           <p className="num">
             {cuantos} {cuantos === 1 ? "pack" : "packs"}, {pesos(total(lineas))}
@@ -131,6 +213,7 @@ export default function App() {
           </a>
         </aside>
       ) : null}
+      <Toques />
     </>
   );
 }
