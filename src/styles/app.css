@@ -10,17 +10,55 @@
 @import url("./base.css");
 
 :root {
-  --pack: oklch(60% 0.15 145);
-  --pack-dark: oklch(40% 0.1 145);
-  --pack-ink: var(--color-ink);
-  --pack-dark-ink: var(--color-paper);
   --nav-h: 64px;
   --font-strong: 700;
 }
 
+/* Colores registrados: así el navegador los funde del pack viejo al nuevo. */
+@property --pack {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2f9e44;
+}
+@property --pack-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1b5e2a;
+}
+@property --pack-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f4f1e8;
+}
+@property --acento {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d9f24f;
+}
+@property --vidrio {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(0 0 0 / 0.2);
+}
+html {
+  scroll-behavior: smooth;
+  transition-property: --pack, --pack-dark, --pack-ink, --acento, --vidrio;
+  transition-duration: 400ms;
+  transition-delay: 200ms;
+  transition-timing-function: ease-in-out;
+}
+/* Luz suave detrás del pack, como el fondo del reel. */
 body {
-  background-color: var(--pack);
-  transition: background-color 200ms linear 100ms;
+  --luz: 34rem 20rem at 50% 17rem;
+  background: radial-gradient(
+      var(--luz),
+      rgb(255 255 255 / 0.17),
+      rgb(255 255 255 / 0) 70%
+    )
+    var(--pack);
+}
+small {
+  color: inherit;
 }
 
 .saltar {
@@ -48,7 +86,6 @@ body {
   align-items: center;
   justify-content: space-between;
   min-height: var(--nav-h);
-  border-bottom: var(--rule-bar) solid var(--pack-dark);
 }
 .nav__marca {
   font-family: var(--font-display);
@@ -62,16 +99,18 @@ body {
   min-height: 44px;
   padding: 0 var(--space-md);
   border-radius: var(--radius-pill);
-  background: var(--color-paper);
+  background: var(--acento);
   color: var(--color-ink);
   white-space: nowrap;
   font-size: 1rem;
   font-weight: var(--font-strong);
   text-decoration: none;
-  transition: background-color var(--dur-micro) linear;
+  transition:
+    background-color var(--dur-micro) linear,
+    transform var(--dur-micro) var(--ease-out);
 }
 .nav__link:hover {
-  background: var(--color-paper-2);
+  background: var(--color-paper);
 }
 .nav__link:focus-visible,
 .nav__marca:focus-visible {
@@ -79,62 +118,73 @@ body {
   outline-offset: 3px;
 }
 
-/* ---------- Escenario de packs (prototipo + reel) ---------- */
+/* ---------- Escenario de packs (reel) ---------- */
 .stage {
+  --lado: 1;
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--nav-h));
   color: var(--pack-ink);
-  padding-bottom: var(--space-md);
+  padding-bottom: var(--space-lg);
   overflow: hidden;
 }
+.stage > * {
+  position: relative;
+}
 .stage__top {
-  order: -2;
-  padding-top: var(--space-sm);
+  padding-top: var(--space-2xs);
   text-align: center;
 }
 .stage__claim {
   margin-inline: auto;
   max-width: none;
-  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  font-size: clamp(1.125rem, 4.6vw, 1.5rem);
   line-height: 1.1;
-  color: var(--pack-ink);
 }
-/* La fila de packs: se desliza con el dedo, como el prototipo. */
+
+/* Todos los packs ocupan el mismo sitio. Las filas son: escena, miniaturas, textos. */
 .rail {
   display: grid;
+  grid-template: auto auto auto / minmax(0, 1fr);
   flex: 1;
+  align-content: start;
   touch-action: pan-y;
   user-select: none;
 }
 .rail:focus-visible {
-  outline: 3px solid var(--pack-ink);
+  outline: 3px solid var(--acento);
   outline-offset: -3px;
 }
 .slide {
-  grid-area: 1 / 1;
+  grid-area: 1 / 1 / 4 / 2;
   min-width: 0;
   display: grid;
-  align-content: center;
+  grid-template-rows: subgrid;
   justify-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-sm) 0;
   text-align: center;
+}
+.slide.on {
+  z-index: 2;
+}
+.slide:not(.on) {
+  pointer-events: none;
 }
 
 /* La escena: nombre gigante detrás, pack al centro, ingredientes flotando. */
 .escena {
   position: relative;
+  grid-row: 1;
   margin: 0;
-  width: min(100% + 2 * var(--space-sm), 34rem, 64svh);
-  margin-inline: calc(-1 * var(--space-sm));
+  width: min(100%, 34rem, 46svh);
+  min-width: min(100%, 20rem);
   aspect-ratio: 1.1;
   container-type: inline-size;
 }
 .escena__marca {
   position: absolute;
   left: 50%;
-  top: 22%;
+  top: 30%;
   translate: -50% -50%;
   width: min-content;
   text-align: center;
@@ -145,16 +195,26 @@ body {
   text-transform: uppercase;
   letter-spacing: -0.02em;
   color: var(--color-paper);
-  opacity: 0.22;
+  opacity: 0.2;
   pointer-events: none;
-  user-select: none;
+}
+.gigante {
+  display: inline-block;
+  overflow: hidden;
+  padding-top: 0.2em;
+  margin-top: -0.2em;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.gigante__l {
+  display: inline-block;
 }
 .escena__pack {
   position: absolute;
   z-index: 2;
   left: 50%;
   top: 50%;
-  height: 58%;
+  height: 62%;
   width: auto;
   object-fit: contain;
   translate: -50% -50%;
@@ -167,6 +227,14 @@ body {
   rotate: var(--r);
   aspect-ratio: 1;
   pointer-events: none;
+}
+.flota img,
+.flota svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.22));
 }
 .escena__flechas {
   position: absolute;
@@ -184,25 +252,7 @@ body {
   stroke-width: 0.55;
   stroke-linecap: round;
   stroke-dasharray: 1;
-  stroke-dashoffset: 0;
   opacity: 0.9;
-  transition:
-    stroke-dashoffset 600ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 300ms ease-out;
-  transition-delay: calc(380ms + var(--i) * 60ms);
-}
-.slide:not(.on) .escena__flechas path {
-  stroke-dashoffset: 1;
-  opacity: 0;
-  transition-delay: 0ms;
-}
-.flota img,
-.flota svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.22));
 }
 .bolsa__seg {
   font-family: var(--font-display);
@@ -215,162 +265,313 @@ body {
   font-size: 15px;
 }
 
-/* Transiciones, medidas cuadro a cuadro en el reel (30 cuadros por segundo, el clic en 0 ms):
-   - Fondo: se funde al color nuevo entre ~100 y ~300 ms.
-   - Textos de la izquierda: no se mueven de lado. El viejo se desenfoca y se apaga antes
-     de 100 ms; el título nuevo aparece desenfocado en el mismo sitio (~60 ms) y está
-     nítido hacia 250 ms; la descripción va un poco después y las etiquetas al final (~400 ms).
-   - Nombre gigante: el viejo se queda y se apaga hacia 250 ms; el nuevo sube desde abajo.
-   - Pack: el nuevo entra desde la derecha (visible a 120 ms, al centro a ~330 ms); el viejo
-     se corre un poco a la izquierda, sigue nítido hasta ~220 ms y luego se borra.
-   - Ingredientes: los viejos se apagan hacia 300 ms; los nuevos aparecen en su sitio.
-   - Tarjeta del plan: no se mueve; cambia su contenido y su tono. */
-.slide.on {
-  z-index: 2;
+/* Textos: cada palabra vive en una ventana recortada y entra o sale por ella. */
+.corte {
+  display: inline-block;
+  overflow: hidden;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  vertical-align: bottom;
 }
-.slide:not(.on) {
+.sube {
+  display: inline-block;
+  --l: 0;
+  --w: 0;
+}
+
+/* ---------- Un solo reloj para el cambio de pack ----------
+   Medido cuadro a cuadro en el reel (30 cuadros por segundo, el toque en 0 ms):
+     0 a 370    el anillo del toque se abre (componente Toques)
+    70 a 270    los ingredientes viejos vuelven al centro, detrás del pack
+   150 a 400    el pack viejo se va a la izquierda, casi su propio ancho, y se borra
+   170 a 500    los textos viejos suben y salen por su ventana, de arriba a abajo
+   200 a 600    el fondo se funde de un color al otro
+   470 a 930    el pack nuevo entra desde la derecha y frena
+   540 a 950    las letras gigantes suben una tras otra
+   620 a 1050   los textos nuevos suben: rótulo, nombre, frase, etiquetas, precio
+   820 a 1240   el precio cuenta del viejo al nuevo (componente PrecioQueCuenta)
+   870 a 1350   los ingredientes nuevos salen del centro a su lugar
+   Las flechas a los ingredientes no están en el reel; se dibujan al final.
+   Estados: .slide espera fuera, .on se ve, .sale se está yendo. */
+.slide:not(.on):not(.sale) {
   visibility: hidden;
-  pointer-events: none;
-  transition: visibility 0s linear 450ms;
 }
+.slide:not(.on):not(.sale) * {
+  transition: none;
+}
+
 .escena__pack {
   transition:
-    transform 340ms cubic-bezier(0.3, 0.1, 0.3, 1) 50ms,
-    opacity 180ms linear 60ms;
+    transform 460ms cubic-bezier(0.2, 0.65, 0.3, 1) 470ms,
+    opacity 200ms linear 470ms,
+    filter 260ms ease-out 470ms;
 }
 .slide:not(.on) .escena__pack {
-  transform: translateX(30cqi) scale(0.97);
+  transform: translateX(calc(var(--lado) * 48cqi));
   opacity: 0;
+  filter: blur(6px) drop-shadow(0 18px 22px rgb(0 0 0 / 0.28));
 }
 .slide.sale .escena__pack {
-  transform: translateX(-10cqi) scale(0.98);
-  filter: blur(6px) drop-shadow(0 18px 22px rgb(0 0 0 / 0.28));
+  transform: translateX(calc(var(--lado) * -48cqi));
   transition:
-    transform 340ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 100ms linear 250ms,
-    filter 120ms linear 210ms;
+    transform 250ms cubic-bezier(0.45, 0.1, 0.8, 0.6) 150ms,
+    opacity 160ms linear 240ms,
+    filter 160ms linear 240ms;
 }
-.escena__marca {
-  transition:
-    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms,
-    opacity 200ms ease-out 60ms;
+
+.gigante__l {
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1)
+    calc(540ms + var(--i) * var(--paso));
 }
-.slide:not(.on) .escena__marca {
-  transform: translateY(40%);
-  opacity: 0;
+.slide:not(.on) .gigante__l {
+  transform: translateY(130%);
 }
-.slide.sale .escena__marca {
-  transform: none;
-  transition: opacity 150ms linear 100ms;
+.slide.sale .gigante__l {
+  transform: translateY(-145%);
+  transition: transform 160ms cubic-bezier(0.5, 0, 0.75, 0)
+    calc(210ms + var(--i) * 12ms);
 }
+
+.sube {
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1)
+    calc(620ms + var(--l) * 45ms + var(--w) * 18ms);
+}
+.slide:not(.on) .sube {
+  transform: translateY(125%);
+}
+.slide.sale .sube {
+  transform: translateY(-125%);
+  transition: transform 150ms cubic-bezier(0.5, 0, 0.75, 0)
+    calc(170ms + var(--l) * 45ms);
+}
+
 .flota {
   transition:
-    opacity 200ms ease-out calc(150ms + var(--i) * 25ms),
-    filter 200ms ease-out calc(150ms + var(--i) * 25ms);
+    transform 440ms cubic-bezier(0.16, 1, 0.3, 1) calc(870ms + var(--i) * 15ms),
+    opacity 120ms linear calc(870ms + var(--i) * 15ms);
 }
 .slide:not(.on) .flota {
+  transform: translate(var(--dx), var(--dy)) scale(0.35);
   opacity: 0;
-  filter: blur(6px);
 }
 .slide.sale .flota {
   transition:
-    opacity 150ms linear 150ms,
-    filter 150ms linear 150ms;
+    transform 200ms cubic-bezier(0.5, 0, 0.75, 0) 70ms,
+    opacity 80ms linear 190ms;
 }
-.slide__info > * {
+
+.escena__flechas path {
   transition:
-    filter 200ms ease-out 60ms,
-    opacity 200ms ease-out 60ms,
-    transform 200ms ease-out 60ms;
+    stroke-dashoffset 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 120ms linear;
+  transition-delay: calc(1150ms + var(--i) * 40ms);
 }
-.slide.on .slide__info > :nth-child(3) {
-  transition-delay: 140ms;
-}
-.slide.on .slide__info > :nth-child(4) {
-  transition-delay: 220ms;
-  transition-duration: 220ms;
-}
-.slide:not(.on) .slide__info > * {
-  filter: blur(8px);
+.slide:not(.on) .escena__flechas path {
+  stroke-dashoffset: 1;
   opacity: 0;
-  transform: translateY(4px);
 }
-.slide.sale .slide__info > * {
-  transform: none;
-  transition-duration: 100ms;
-  transition-delay: 0ms;
+.slide.sale .escena__flechas path {
+  transition: opacity 70ms linear;
+  stroke-dashoffset: 0;
 }
 
 .slide__info {
+  grid-row: 3;
   display: grid;
+  align-content: start;
   justify-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md) 0;
+}
+.stage__meta {
+  font-size: 0.875rem;
+  font-weight: var(--font-strong);
+}
+.stage__linea {
+  display: inline-block;
+  vertical-align: middle;
+  width: 32px;
+  height: 2px;
+  margin-inline: 10px;
+  background: currentColor;
+  opacity: 0.6;
 }
 .stage__name {
   max-width: none;
-  font-size: clamp(2.25rem, 10vw, 3.75rem);
+  font-size: clamp(2.25rem, 10.5vw, 3.75rem);
   line-height: 1;
-  color: var(--pack-ink);
 }
 .stage__frase {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   font-weight: var(--font-strong);
   line-height: 1.35;
-  max-width: 32ch;
+  max-width: 34ch;
 }
 .stage__tags {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  margin: var(--space-2xs) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.stage__meta {
+.stage__tags .corte {
+  padding: 0;
+  margin: 0;
+}
+.tag {
+  padding: 1px 10px;
+  border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: var(--font-strong);
+}
+.stage__precio {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(2.75rem, 12vw, 3.5rem);
+  line-height: 1.05;
+}
+.stage__precio small {
+  margin-right: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+/* Miniaturas: tira oscura, aro de acento en la activa, y el avance debajo. */
+.stage__nav {
+  grid-area: 2 / 1;
+  z-index: 4;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+}
+.tira {
   display: flex;
   align-items: center;
+  gap: 4px;
+}
+.dots {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  border-radius: var(--radius-pill);
+  background: var(--vidrio);
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--pack-ink);
+  cursor: pointer;
+}
+.arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arrow:hover {
+  background: var(--vidrio);
+}
+.dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.dot img {
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--dot);
+  object-fit: contain;
+}
+/* La miniatura tocada se enciende un instante. */
+.dot::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.75);
+  opacity: 0;
+  transition: opacity 180ms linear;
+}
+.dot:active::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 3px solid var(--acento);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 120ms linear 60ms;
+}
+.dot[aria-current="true"]::after {
+  opacity: 1;
+  transition: opacity 400ms ease-out 170ms;
+}
+.arrow:focus-visible,
+.dot:focus-visible {
+  outline: 3px solid var(--pack-ink);
+  outline-offset: 2px;
+}
+.avance {
+  display: none;
+  align-items: center;
   gap: 10px;
-  font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.8125rem;
   font-weight: var(--font-strong);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--pack-ink);
 }
-.stage__linea {
-  width: 40px;
+.avance > :last-child {
+  margin-left: var(--space-md);
+}
+.avance__barra {
+  width: 72px;
   height: 2px;
-  background: currentColor;
-  opacity: 0.6;
+  background: linear-gradient(currentColor, currentColor) no-repeat
+    color-mix(in srgb, currentColor 30%, transparent);
+  background-size: calc(var(--v) * 100%) 100%;
+  transition: background-size 400ms var(--ease-out) 170ms;
 }
-.stage__tags li {
-  padding: 2px 10px;
-  border: 2px solid var(--pack-ink);
-  border-radius: var(--radius-pill);
-  font-size: 0.9375rem;
-  font-weight: var(--font-strong);
-  color: var(--pack-ink);
-}
-/* Tarjeta del plan: vidrio translúcido sobre el color del pack, como en el reel. */
+
+/* ---------- Arma tu pack ---------- */
 .panel {
-  order: 1;
-  display: grid;
-  gap: var(--space-xs);
-  width: min(100% - 2 * var(--space-sm), 26rem);
-  margin: var(--space-sm) auto 0;
+  width: min(100% - 2 * var(--space-md), 26rem);
+  margin: var(--space-md) auto 0;
 }
 .tarjeta {
   display: grid;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid rgb(255 255 255 / 0.4);
+  gap: var(--space-md);
+  padding: 20px;
   border-radius: 22px;
-  background: var(--vidrio, rgb(255 255 255 / 0.18));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--vidrio);
   color: var(--pack-ink);
-  text-align: start;
+}
+.tarjeta__titulo {
+  font-size: 1.375rem;
 }
 .tarjeta__grupo {
   display: grid;
@@ -381,173 +582,427 @@ body {
   min-width: 0;
 }
 .tarjeta__rotulo {
-  padding: 0;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
+  padding: 0 0 6px;
+  font-size: 0.875rem;
   font-weight: var(--font-strong);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--pack-ink);
-  opacity: 0.85;
 }
 .pildoras {
   display: flex;
-  gap: 6px;
+  border-radius: 14px;
+  background: var(--vidrio);
 }
 .pildora {
   position: relative;
   flex: 1;
 }
-.pildora input {
+.pildora input,
+.extra input {
   position: absolute;
   inset: 0;
-  opacity: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
+  opacity: 0;
   cursor: pointer;
 }
-.pildora span {
+.pildora > span {
   display: grid;
-  place-items: center;
-  min-height: 40px;
-  padding: 0 8px;
-  border: 1.5px solid rgb(255 255 255 / 0.45);
-  border-radius: var(--radius-pill);
-  font-size: 0.9375rem;
+  place-content: center;
+  justify-items: center;
+  min-height: 52px;
+  border-radius: 14px;
   font-weight: var(--font-strong);
-  white-space: nowrap;
+  line-height: 1.2;
   transition:
-    background-color var(--dur-micro) linear,
-    color var(--dur-micro) linear;
+    background-color 130ms linear,
+    color 130ms linear;
 }
-.pildora input:checked + span {
-  border-color: var(--pack-ink);
-  background: var(--pack-ink);
-  color: var(--pack);
+.pildora small {
+  font-size: 0.8125rem;
 }
 .pildora input:hover + span {
-  border-color: var(--pack-ink);
+  background: var(--vidrio);
 }
-.pildora input:focus-visible + span {
+.pildora input:checked + span {
+  background: var(--acento);
+  color: var(--color-ink);
+  animation: salta 300ms ease-out;
+}
+@keyframes salta {
+  40% {
+    transform: scale(1.08);
+  }
+}
+.pildora input:focus-visible + span,
+.extra input:focus-visible ~ .extra__caja,
+.tarjeta__boton:focus-visible,
+.paso-a-paso button:focus-visible {
   outline: 3px solid var(--pack-ink);
   outline-offset: 2px;
 }
-.tarjeta__precio {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 2px;
-}
-.tarjeta__precio strong {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
-  font-size: 2.25rem;
-  line-height: 1;
-  animation: texto-entra 450ms ease-out;
-}
-.tarjeta__precio span {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.8125rem;
+.extra {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
   font-weight: var(--font-strong);
 }
-@keyframes texto-entra {
-  from {
-    filter: blur(8px);
-    opacity: 0;
-  }
-}
-.tarjeta__nota {
-  font-size: 0.875rem;
-  font-weight: var(--font-strong);
-}
-.tarjeta__boton {
+.extra__caja {
   display: grid;
   place-items: center;
-  min-height: 48px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+}
+.extra__caja svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.extra input:checked ~ .extra__caja {
+  border-color: var(--acento);
+  background: var(--acento);
+}
+.extra input:checked ~ .extra__caja svg {
+  opacity: 1;
+}
+.extra__precio {
+  font-size: 0.8125rem;
+}
+.tarjeta__pedir {
+  display: flex;
+  gap: var(--space-xs);
+}
+.paso-a-paso {
+  display: flex;
+  align-items: center;
+  font-weight: var(--font-strong);
+}
+.paso-a-paso button {
+  width: 40px;
+  height: 48px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--pack-ink);
-  color: var(--pack);
+  background: transparent;
+  color: inherit;
+  font-size: 1.375rem;
+  cursor: pointer;
+}
+.paso-a-paso button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.paso-a-paso span {
+  min-width: 2ch;
+  text-align: center;
+}
+.tarjeta__boton {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--acento);
+  color: var(--color-ink);
   font-family: var(--font-display);
   font-weight: var(--display-weight);
   font-size: 1.0625rem;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition: transform var(--dur-micro) var(--ease-out);
 }
-.tarjeta__boton:active {
-  transform: scale(0.98);
-}
-.tarjeta__boton:focus-visible {
-  outline: 3px solid var(--pack-ink);
-  outline-offset: 3px;
+:is(.tarjeta__boton, .barra-compra__ir, .sabor__mas, .nav__link):active {
+  transform: scale(0.95);
 }
 .tarjeta__pie {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
-  text-align: center;
-  opacity: 0.85;
+  font-size: 0.875rem;
 }
-.tarjeta--pedido {
-  gap: 8px;
+
+/* ---------- Toque: punto y anillo que se abre, y lupa del cursor ---------- */
+.toques {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-tooltip);
+  overflow: hidden;
+  pointer-events: none;
 }
-.tarjeta__lineas {
+.toque {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  animation: anillo 470ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+.toque::after {
+  content: "";
+  position: absolute;
+  inset: 19px;
+  border-radius: 50%;
+  background: rgb(225 225 225 / 0.6);
+  animation: punto 300ms linear both;
+}
+@keyframes anillo {
+  from {
+    transform: scale(0.35);
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes punto {
+  to {
+    opacity: 0;
+  }
+}
+.cursor {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+.cursor.activo {
+  opacity: 1;
+}
+.cursor__disco {
+  position: absolute;
   display: grid;
-  gap: 6px;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: -48px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--acento);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: var(--font-strong);
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.7);
+  transform: scale(0.1);
+  transition:
+    transform 260ms var(--ease-out),
+    background-color 160ms linear;
+}
+.cursor__disco span {
+  opacity: 0;
+}
+.cursor.lente .cursor__disco {
+  transform: none;
+  border-color: rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(2px);
+}
+.cursor.lente .cursor__disco span {
+  opacity: 1;
+  transition: opacity 120ms linear 100ms;
+}
+
+/* ---------- Aviso de "agregado" ---------- */
+.aviso {
+  position: fixed;
+  top: max(var(--space-md), env(safe-area-inset-top));
+  left: 50%;
+  z-index: var(--z-toast);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-md));
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--pack-dark) 35%, #100d0b);
+  color: #fff;
+  font-weight: var(--font-strong);
+  text-align: center;
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms linear;
+}
+.aviso.visible {
+  opacity: 1;
+  transition-duration: 150ms;
+}
+
+/* ---------- Banda que corre ---------- */
+.banda {
+  overflow: hidden;
+  background: #171210;
+  color: var(--acento);
+}
+.banda__pista {
+  display: flex;
+  width: max-content;
+  animation: corre 90s linear infinite;
+}
+.banda:hover .banda__pista {
+  animation-play-state: paused;
+}
+.banda__grupo {
+  display: flex;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-weight: var(--font-strong);
 }
-.tarjeta__lineas small {
-  display: block;
-  font-weight: var(--font-strong);
-  font-size: 0.8125rem;
-}
-.tarjeta__total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-top: 8px;
-  border-top: 1px solid rgb(255 255 255 / 0.4);
-}
-.tarjeta__total strong {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-}
-.tarjeta__ver {
-  justify-self: start;
-  font-weight: var(--font-strong);
-  color: var(--pack-ink);
-}
-
-/* Navegación: una píldora con flechas y miniaturas de los packs, como en el reel. */
-.stage__nav {
+.banda__grupo li {
   display: flex;
   align-items: center;
-  justify-content: center;
-  align-self: center;
-  width: fit-content;
-  gap: 4px;
-  margin: var(--space-xs) auto 0;
-  padding: 4px;
-  order: -1;
-  border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.22);
+  padding-block: 18px;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.375rem;
+  white-space: nowrap;
 }
-.arrow {
-  display: inline-grid;
+.banda__grupo li::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-inline: 24px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+@keyframes corre {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Aparecer al bajar ---------- */
+.revela {
+  opacity: 0;
+  transition: opacity 450ms ease-out calc(var(--i, 0) * 110ms);
+}
+.revela.visto {
+  opacity: 1;
+}
+
+/* ---------- Tarjetas de sabores ---------- */
+.sabores__lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  margin: var(--space-xl) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sabor {
+  position: relative;
+  display: grid;
+  align-content: end;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 50% 35%, rgb(255 255 255 / 0.18), transparent 60%)
+      var(--c);
+  color: var(--t);
+  container-type: inline-size;
+}
+.sabor__marca {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 30cqi;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-paper);
+  opacity: 0.18;
+}
+.sabor > img {
+  position: relative;
+  justify-self: center;
+  width: auto;
+  height: 17rem;
+  margin-block: var(--space-xs) var(--space-md);
+  object-fit: contain;
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.28));
+  transition: transform 420ms var(--ease-out);
+}
+.sabor:hover > img {
+  transform: translateY(-6px) rotate(-2deg);
+}
+.sabor__texto {
+  display: grid;
+  gap: 4px;
+  padding-right: 60px;
+}
+.band .sabor :is(p, h3) {
+  color: var(--t);
+}
+.sabor__meta {
+  font-size: 0.875rem;
+  font-weight: var(--font-strong);
+}
+.sabor h3 {
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+.sabor__ver {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* Toda la tarjeta lleva al pack; el botón + queda por encima. */
+.sabor__ver::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+}
+.sabor__ver:focus-visible {
+  outline: none;
+}
+.sabor__ver:focus-visible::after {
+  outline: 3px solid var(--t);
+  outline-offset: -6px;
+}
+.sabor__precio {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.5rem;
+}
+.sabor__mas {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: var(--pack-ink);
+  background: var(--a);
+  color: var(--color-ink);
   cursor: pointer;
-  transition: background-color var(--dur-micro) linear;
+  transition: transform var(--dur-micro) var(--ease-out);
 }
-.arrow svg {
+.sabor__mas svg {
   width: 22px;
   height: 22px;
   fill: none;
@@ -556,50 +1011,9 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.arrow:hover {
-  background: rgb(255 255 255 / 0.3);
-}
-.arrow:focus-visible {
-  outline: 3px solid var(--pack-ink);
-  outline-offset: 1px;
-}
-.dots {
-  display: flex;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.dot {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--dot);
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform var(--dur-short) var(--ease-out);
-}
-.dot img {
-  width: 30px;
-  height: 36px;
-  object-fit: contain;
-}
-.dot[aria-current="true"] {
-  box-shadow:
-    inset 0 0 0 2px var(--dot),
-    0 0 0 3px var(--pack-ink);
-}
-.dot:hover {
-  transform: translateY(-2px);
-}
-.dot:focus-visible {
-  outline: 3px solid var(--pack-ink);
-  outline-offset: 2px;
+.sabor__mas:focus-visible {
+  outline: 3px solid var(--t);
+  outline-offset: 3px;
 }
 
 /* ---------- Bandas ---------- */
@@ -610,7 +1024,6 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
 }
-.plan,
 .cargando {
   border-radius: 28px 28px 0 0;
   margin-top: var(--space-md);
@@ -637,45 +1050,15 @@ body {
   font-size: clamp(1.75rem, 6vw, 3.5rem);
 }
 
-.plan__grid,
 .lleva__grid,
 .pedido__grid {
   display: grid;
   gap: var(--space-xl) var(--gap-columns);
   grid-template-columns: minmax(0, 1fr);
 }
-.plan__head .lead,
 .pedido__head .lead,
 .lleva__head .lead {
   margin-top: var(--space-sm);
-}
-.plan__aviso {
-  min-height: 1.5em;
-  font-weight: 600;
-}
-
-.planes-tabla {
-  width: 100%;
-  border-collapse: collapse;
-  border-top: var(--rule-bar) solid var(--color-ink);
-  font-size: var(--text-lg);
-}
-.planes-tabla th,
-.planes-tabla td {
-  padding: var(--space-sm) 0;
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  text-align: left;
-}
-.planes-tabla thead th {
-  font-family: var(--font-outlier);
-  font-weight: 600;
-  font-size: var(--text-sm);
-}
-.planes-tabla tbody th {
-  font-weight: 600;
-}
-.planes-tabla .num {
-  text-align: right;
 }
 
 /* Qué lleva: barras en gramos sobre la segunda tinta del pack */
@@ -840,7 +1223,7 @@ body {
 .pie {
   background: var(--color-ink);
   color: var(--color-paper);
-  padding-block: var(--space-2xl);
+  padding-block: var(--space-2xl) var(--space-xl);
 }
 .pie__grid {
   display: grid;
@@ -849,10 +1232,48 @@ body {
 .pie p {
   color: var(--color-paper);
 }
-.pie__marca {
+.pie__nombre {
+  margin-top: var(--space-2xl);
+  container-type: inline-size;
+  text-align: center;
+}
+.pie__letras {
+  display: inline-block;
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  font-size: var(--text-xl);
+  font-size: min(calc(100cqi / (var(--n) * 0.5)), 15rem);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+/* Las letras apagadas aparecen de izquierda a derecha y luego se llenan desde abajo,
+   con el borde ondulado, una cada 105 ms (medido en el reel). */
+.letra {
+  position: relative;
+  display: inline-block;
+  color: #37302c;
+}
+.revela .letra {
+  opacity: 0;
+  transition: opacity 250ms linear calc(var(--i) * 40ms);
+}
+.revela.visto .letra {
+  opacity: 1;
+}
+.letra::after {
+  content: attr(data-letra);
+  position: absolute;
+  inset: 0;
+  color: var(--c);
+  --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 240' preserveAspectRatio='none'%3E%3Cpath d='M0 118Q25 98 50 116T100 110V240H0Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--ola) 0 0 / 100% 240% no-repeat;
+  mask: var(--ola) 0 0 / 100% 240% no-repeat;
+  transition:
+    mask-position 480ms ease-in-out calc(550ms + var(--i) * 105ms),
+    -webkit-mask-position 480ms ease-in-out calc(550ms + var(--i) * 105ms);
+}
+.revela.visto .letra::after {
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
 }
 .pie__legal {
   max-width: 70ch;
@@ -879,15 +1300,27 @@ html:has(.barra-compra) {
   color: var(--color-paper);
   font-weight: 600;
 }
+.barra-compra p {
+  display: grid;
+  color: inherit;
+  line-height: 1.3;
+}
+.barra-compra p span {
+  font-size: 0.875rem;
+}
 .barra-compra__ir {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 var(--space-md);
-  background: var(--pack);
-  color: var(--pack-ink);
-  font-weight: 600;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--acento);
+  color: var(--color-ink);
+  font-weight: var(--font-strong);
   text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out);
 }
 .barra-compra__ir:hover {
   background: var(--color-paper);
@@ -903,55 +1336,88 @@ body:has(.barra-compra) .pie {
 
 /* ---------- Escritorio ---------- */
 @media (min-width: 60rem) {
-  .slide {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-    align-items: center;
-    column-gap: var(--space-md);
-    padding-left: var(--space-xl);
-    /* Deja libre el lugar de la tarjeta del plan, a la derecha. */
-    padding-right: calc(min(20rem, 26vw) + var(--space-xl) + var(--space-sm));
+  .stage {
+    --tarjeta: min(20rem, 26vw);
+    padding-inline: var(--space-2xl);
   }
-  .stage__nav {
-    order: 0;
-    margin-top: var(--space-sm);
+  body {
+    --luz: min(36rem, 30vw) 34rem at 50% 24rem;
+  }
+  .stage__top {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* Textos, escena y el lugar de la tarjeta; las miniaturas van bajo el pack. */
+  .rail {
+    grid-template: minmax(0, 1fr) auto / var(--tarjeta) minmax(0, 1fr) var(
+        --tarjeta
+      );
+    column-gap: var(--space-lg);
+  }
+  .slide {
+    grid-area: 1 / 1 / 2 / 4;
+    grid-template: auto / subgrid;
+    align-items: center;
+  }
+  .escena {
+    grid-area: 1 / 2;
+    width: min(100%, 44rem, 74svh);
   }
   .escena__marca {
     width: max-content;
-    top: 20%;
+    top: 34%;
   }
-  .escena {
-    grid-column: 2;
-    grid-row: 1;
-    width: min(100%, 40rem, 66svh);
+  .escena__pack {
+    height: 66%;
   }
   .slide__info {
-    grid-column: 1;
-    grid-row: 1;
+    grid-area: 1 / 1;
+    z-index: 3;
     justify-items: start;
+    align-content: center;
+    padding: 0;
     text-align: start;
+  }
+  .stage__name {
+    font-size: clamp(2.5rem, 4vw, 3.75rem);
   }
   .stage__tags {
     justify-content: flex-start;
   }
-  .stage {
-    position: relative;
+  .stage__precio {
+    margin-top: var(--space-xs);
+  }
+  .stage__nav {
+    grid-area: 2 / 2;
+  }
+  .avance {
+    display: flex;
   }
   .panel {
     position: absolute;
     z-index: 5;
-    right: var(--space-xl);
-    top: 52%;
+    right: var(--space-2xl);
+    top: 45%;
     translate: 0 -50%;
-    width: min(20rem, 26vw);
-    max-height: calc(100% - 9rem);
-    overflow-y: auto;
+    width: var(--tarjeta);
     margin: 0;
   }
-  .stage__name {
-    font-size: clamp(2.5rem, 3.6vw, 3.5rem);
+  .sabores__lista {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .sabor {
+    grid-column: span 2;
+  }
+  .sabor:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .barra-compra--pack {
+    display: none;
   }
 
-  .plan__grid,
   .pedido__grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
@@ -976,37 +1442,26 @@ body:has(.barra-compra) .pie {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pie__grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto auto auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr);
     column-gap: var(--gap-columns);
-  }
-  .pie__marca {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-  }
-  .pie__grid > :not(.pie__marca) {
-    grid-column: 2;
   }
 }
 
+/* Con "reducir movimiento" todo cambia de una vez: sin esperas, sin banda que corre. */
 @media (prefers-reduced-motion: reduce) {
-  body {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    transition-delay: 0ms !important;
+    animation-delay: 0ms !important;
   }
-  .barra__fill {
+  .slide.sale {
+    visibility: hidden;
+  }
+  .barra__fill,
+  .banda__pista,
+  .pildora input:checked + span {
     animation: none;
-  }
-  .escena__pack,
-  .escena__marca,
-  .flota,
-  .slide__info > *,
-  .escena__flechas path,
-  .tarjeta__precio strong,
-  .dot {
-    transition: none;
-  }
-  .slide:not(.on) {
-    transition: none;
   }
 }
 .band--pack .paso__n {

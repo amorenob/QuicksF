@@ -2,6 +2,7 @@ import type { CSSProperties, ReactElement } from "react";
 import type { Pack } from "../data/packs";
 import { config } from "../config";
 import { PAPEL } from "../lib/pedido";
+import { rutaPublica } from "../lib/rutas";
 import { imagenesIngredientes } from "../data/ingredientes";
 
 /**
@@ -248,11 +249,6 @@ const formas: Record<string, Forma> = {
   ),
 };
 
-/** Ruta de un archivo de /public que funciona aunque la web viva en una subcarpeta. */
-function rutaPublica(ruta: string): string {
-  return import.meta.env.BASE_URL + ruta.replace(/^\//, "");
-}
-
 export function claveIngrediente(nombre: string): string {
   const base = nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   if (base.includes("mani")) return "mani";
@@ -319,6 +315,10 @@ export function PackArt({
   const papel = PAPEL;
   const descripcion = `Pack ${pack.nombre}: ${pack.ingredientes.map((i) => i.nombre.toLowerCase()).join(", ")}.`;
   const carga = primero ? "eager" : "lazy";
+  // Las letras suben una tras otra; en nombres largos el paso es más corto.
+  const palabras = pack.nombre.split(" ");
+  const paso = Math.min(65, 420 / pack.nombre.length);
+  let puesto = 0;
 
   return (
     <figure
@@ -329,8 +329,27 @@ export function PackArt({
       aria-label={descripcion}
     >
       {/* El nombre gigante detrás del pack, como en el reel. */}
-      <span className="escena__marca" aria-hidden="true">
-        {pack.nombre}
+      <span
+        className="escena__marca"
+        aria-hidden="true"
+        style={{ "--paso": `${paso.toFixed(0)}ms` } as CSSProperties}
+      >
+        {palabras.map((palabra, k) => (
+          <span key={palabra}>
+            {k > 0 ? " " : null}
+            <span className="gigante">
+              {[...palabra].map((letra) => (
+                <span
+                  key={puesto}
+                  className="gigante__l"
+                  style={{ "--i": puesto++ } as CSSProperties}
+                >
+                  {letra}
+                </span>
+              ))}
+            </span>
+          </span>
+        ))}
       </span>
       {/* Flechas blancas curvas del pack a cada ingrediente. */}
       <svg

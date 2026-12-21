@@ -1,146 +1,148 @@
-import { useState } from "react";
+import type { Ref } from "react";
 import { config, modoActivo, planes, type PlanId } from "../config";
 import type { Pack } from "../data/packs";
-import {
-  buscarPack,
-  buscarPlan,
-  pesos,
-  total,
-  type LineaPedido,
-} from "../lib/pedido";
+import { buscarPlan, claveLinea, pesos, subtotal } from "../lib/pedido";
+
+export interface Eleccion {
+  planId: PlanId;
+  proteina: boolean;
+  cantidad: number;
+}
 
 interface Props {
   pack: Pack;
-  lineas: LineaPedido[];
-  onAgregar: (planId: PlanId, cantidad: number, proteina: boolean) => void;
+  eleccion: Eleccion;
+  onElegir: (cambio: Partial<Eleccion>) => void;
+  onAgregar: () => void;
+  /** El botón principal: mientras no se vea, el teléfono muestra la barra de abajo. */
+  refBoton: Ref<HTMLDivElement>;
 }
 
 const cortos: Record<PlanId, string> = {
   suelto: "Suelto",
-  semana: "5 / semana",
-  mes: "20 / mes",
+  semana: "Semana",
+  mes: "Mes",
 };
 
-/**
- * Tarjeta translúcida del escenario, como la del reel: plan y proteína en píldoras,
- * precio grande y el botón. En modo lista de espera el botón lleva al formulario.
- * Encima aparece "Tu pedido" en cuanto hay algo agregado.
- */
-export function TarjetaPlan({ pack, lineas, onAgregar }: Props) {
-  const modo = modoActivo();
-  const [planId, setPlanId] = useState<PlanId>("semana");
-  const [proteina, setProteina] = useState(false);
-  const [aviso, setAviso] = useState("");
-  const plan = buscarPlan(planId);
-  const precio = pack.precio * plan.packs;
+export const CANTIDAD_MAXIMA = 20;
 
-  const agregar = () => {
-    onAgregar(planId, 1, proteina);
-    setAviso(`Listo: ${pack.nombre}, ${plan.nombre}.`);
-  };
+/**
+ * "Arma tu pack": tarjeta translúcida del escenario, como la del reel. La opción elegida
+ * se llena con el acento del pack y el total del botón cambia al instante, sin contar.
+ */
+export function TarjetaPlan({
+  pack,
+  eleccion,
+  onElegir,
+  onAgregar,
+  refBoton,
+}: Props) {
+  const modo = modoActivo();
+  const { planId, proteina, cantidad } = eleccion;
+  const total = subtotal({
+    clave: claveLinea(pack.id, planId, proteina),
+    packId: pack.id,
+    planId,
+    proteina,
+    cantidad,
+  });
 
   return (
-    <div className="panel" id="plan">
-      {modo === "pedido" && lineas.length > 0 ? (
-        <section className="tarjeta tarjeta--pedido" aria-label="Tu pedido">
-          <p className="tarjeta__rotulo">Tu pedido</p>
-          <ul className="tarjeta__lineas">
-            {lineas.slice(-3).map((l) => (
-              <li key={l.clave}>
-                <span>
-                  {l.cantidad} × {buscarPack(l.packId).nombre}
-                  <small>
-                    {buscarPlan(l.planId).nombre}
-                    {l.proteina ? ", con proteína" : ""}
-                  </small>
-                </span>
-              </li>
-            ))}
-          </ul>
-          {lineas.length > 3 ? (
-            <p className="tarjeta__nota">y {lineas.length - 3} más</p>
-          ) : null}
-          <p className="tarjeta__total num">
-            <span>Total estimado</span>
-            <strong>{pesos(total(lineas))}</strong>
-          </p>
-          <a className="tarjeta__ver" href="#pedido">
-            Ver pedido
-          </a>
-        </section>
-      ) : null}
+    <section
+      className="panel tarjeta"
+      id="plan"
+      aria-label={`Arma tu pack: ${pack.nombre}`}
+    >
+      <h2 className="tarjeta__titulo">Arma tu pack</h2>
+      <fieldset className="tarjeta__grupo">
+        <legend className="tarjeta__rotulo">Plan</legend>
+        <div className="pildoras">
+          {planes.map((p) => (
+            <label key={p.id} className="pildora">
+              <input
+                type="radio"
+                name="plan"
+                value={p.id}
+                checked={planId === p.id}
+                onChange={() => onElegir({ planId: p.id })}
+              />
+              <span>
+                {cortos[p.id]}
+                <small>
+                  {p.packs} {p.packs === 1 ? "pack" : "packs"}
+                </small>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
-      <section className="tarjeta" aria-label={`Plan para ${pack.nombre}`}>
-        <fieldset className="tarjeta__grupo">
-          <legend className="tarjeta__rotulo">Plan</legend>
-          <div className="pildoras">
-            {planes.map((p) => (
-              <label key={p.id} className="pildora">
-                <input
-                  type="radio"
-                  name="plan"
-                  value={p.id}
-                  checked={planId === p.id}
-                  onChange={() => setPlanId(p.id)}
-                />
-                <span>{cortos[p.id]}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="tarjeta__grupo">
-          <legend className="tarjeta__rotulo">Proteína en polvo</legend>
-          <div className="pildoras">
-            {[
-              { v: false, t: "Sin" },
-              { v: true, t: "Con" },
-            ].map((o) => (
-              <label key={o.t} className="pildora">
-                <input
-                  type="radio"
-                  name="proteina"
-                  checked={proteina === o.v}
-                  onChange={() => setProteina(o.v)}
-                />
-                <span>{o.t}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <p className="tarjeta__precio">
-          <strong className="num" key={`${pack.id}-${planId}`}>
-            {pesos(precio)}
-          </strong>
-          <span className="num">
-            {plan.packs} {plan.packs === 1 ? "pack" : "packs"}
+      <fieldset className="tarjeta__grupo">
+        <legend className="tarjeta__rotulo">Extra</legend>
+        <label className="extra">
+          <input
+            type="checkbox"
+            checked={proteina}
+            onChange={(e) => onElegir({ proteina: e.target.checked })}
+          />
+          <span className="extra__caja" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 12.5 L10 17.5 L19 7" />
+            </svg>
           </span>
-        </p>
-        {proteina ? (
-          <p className="tarjeta__nota">
-            Proteína:{" "}
+          <span>Proteína en polvo</span>
+          <span className="extra__precio num">
             {config.precioProteina != null
-              ? `${pesos(config.precioProteina)} por pack`
-              : "precio por confirmar"}
-          </p>
-        ) : null}
+              ? `+${pesos(config.precioProteina)} por pack`
+              : "Precio por confirmar"}
+          </span>
+        </label>
+      </fieldset>
 
+      <div className="tarjeta__pedir" ref={refBoton}>
         {modo === "pedido" ? (
-          <button type="button" className="tarjeta__boton" onClick={agregar}>
-            Agregar al pedido
-          </button>
+          <>
+            <div className="paso-a-paso" role="group" aria-label="Cantidad">
+              <button
+                type="button"
+                aria-label="Quitar uno"
+                disabled={cantidad <= 1}
+                onClick={() => onElegir({ cantidad: cantidad - 1 })}
+              >
+                −
+              </button>
+              <span className="num" aria-live="polite">
+                {cantidad}
+              </span>
+              <button
+                type="button"
+                aria-label="Sumar uno"
+                disabled={cantidad >= CANTIDAD_MAXIMA}
+                onClick={() => onElegir({ cantidad: cantidad + 1 })}
+              >
+                +
+              </button>
+            </div>
+            <button
+              type="button"
+              className="tarjeta__boton"
+              onClick={onAgregar}
+            >
+              <span>Agregar</span>
+              <span className="num">{pesos(total)}</span>
+            </button>
+          </>
         ) : (
           <a className="tarjeta__boton" href="#pedido">
-            Anotarme en la lista
+            <span>Anotarme</span>
+            <span className="num">{pesos(total)}</span>
           </a>
         )}
-        <p className="tarjeta__pie">
-          Retiro en el gimnasio o entrega en el conjunto · {config.diaEntrega}
-        </p>
-        <p className="visually-hidden" role="status">
-          {aviso}
-        </p>
-      </section>
-    </div>
+      </div>
+      <p className="tarjeta__pie">
+        {buscarPlan(planId).detalle}. Retiro en el gimnasio o entrega en el
+        conjunto, {config.diaEntrega}.
+      </p>
+    </section>
   );
 }

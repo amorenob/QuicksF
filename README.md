@@ -27,7 +27,7 @@ npm run preview   # sirve dist/ en http://localhost:4173 para revisarla
 
 ### Cambiar precios o packs
 
-Abre `src/data/packs.ts`. Cada pack tiene `precio` (en pesos, sin puntos: `8500`), `ingredientes` con sus gramos, `color` (pinta la página) y `colorOscuro` (bloques, barras e ilustración). Para agregar un pack, copia uno completo, cámbiale el `id` y los datos. La web lo muestra sola.
+Abre `src/data/packs.ts`. Cada pack tiene `precio` (en pesos, sin puntos: `8500`), `ingredientes` con sus gramos, `color` (pinta la página), `colorOscuro` (bloques, barras e ilustración), `acento` (opción elegida y botones; lleva texto oscuro encima) y `vivo` (una letra del nombre en el pie). Para agregar un pack, copia uno completo, cámbiale el `id` y los datos. La web lo muestra sola.
 
 El precio de cada plan se calcula así: precio del pack × packs del plan × cantidad. No hay descuentos. Si algún día quieres un precio especial por plan, se agrega en `src/lib/pedido.ts`, en `subtotal`.
 
@@ -73,11 +73,15 @@ Para probar el otro modo sin tocar el archivo, con `npm run dev` abre `http://lo
 
 Cada vez que subas un cambio a la rama principal, el sitio se vuelve a publicar.
 
+## Movimiento
+
+El cambio de pack sigue un solo reloj de 1,3 s, medido cuadro a cuadro en el reel de referencia. Los tiempos están juntos y explicados en `src/styles/app.css`, bloque "Un solo reloj para el cambio de pack". La cuenta del precio está en `src/components/Texto.tsx`, y el anillo del toque y la lupa del cursor en `src/components/Toques.tsx`.
+
 ## Accesibilidad y rendimiento
 
 - Se pasa de pack con deslizar, con las flechas en pantalla, con los puntos y con el teclado (flechas izquierda y derecha, Inicio y Fin cuando el foco está en el carrusel).
 - Con "reducir movimiento" activado en el teléfono o el computador, no hay animaciones.
-- El color del texto sobre cada pack se elige por contraste. Sobre el color de un pack solo va texto grande y en negrita; el texto pequeño va sobre papel o sobre el color oscuro.
+- El fondo de cada pack se oscurece lo justo para que el texto claro se lea (contraste 4.5:1). El naranja de Tropical se queda como está y lleva texto oscuro.
 - El carrusel carga primero (unos 75 KB comprimidos). Los formularios de Astryx cargan después, aparte.
 
 ## Herramientas de diseño usadas

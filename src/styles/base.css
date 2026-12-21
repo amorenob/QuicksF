@@ -28,8 +28,10 @@ body {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-a {
+a:not([class]) {
   color: inherit;
+}
+a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
 }
